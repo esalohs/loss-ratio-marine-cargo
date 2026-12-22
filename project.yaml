@@ -1,0 +1,141 @@
+# project.yaml: what this build is for and where it runs. Written by `wtw-agentic-de init`.
+#
+# 1. Replace every value in <angle brackets> (brackets included). Optional sections are commented out.
+# 2. Run `wtw-agentic-de init` again: it checks this file against the workspace, writes the generated
+#    files, offers to commit and push them, and creates your workspace Git folder.
+#
+# Field reference: docs/design/project-yaml.md in the SDK. Worked example: marine_lr.project.yaml.
+# This file is committed: never put secrets or tokens in it.
+version: 1
+
+project:
+  name: loss_ratio_marine_cargo                    # snake_case id: job names, bundle names
+  domain_name: marine_cargo_loss_ratio
+  # Optional: the line of business (snake_case, e.g. marine_cargo). Data engineering builds use it
+  # to choose which earlier builds' decisions to propose as precedents (docs/design/precedents.md).
+  line_of_business: marine_cargo
+  # What the business asked for, in their words (at least 20 characters). Drives research, the
+  # benchmark questions and acceptance.
+  request: >-
+    Give us marine cargo loss ratio by underwriting year, client and conveyance, gross and net of
+    recoveries, in original currency and USD. Track general average claims separately.
+  # How the domain works and the decisions that move the answer (at least 20 characters).
+  domain_context: >-
+    Marine cargo loss ratio is incurred loss over earned premium, with claims grouped by conveyance —
+    vessel and voyage, or location for storage — rather than by occurrence, since the limit attaches
+    per conveyance rather than per event. There's normally a single limit subscribed horizontally
+    across carriers rather than a tower, so no allocation up layers is needed; the two decisions that
+    actually move the answer are whether loss is gross or net of recoveries, and whether the
+    denominator is final adjusted premium or still just the deposit, because open covers adjust
+    against declared values at year end. Development is short enough that mature years are genuinely
+    measurable, the exception being general average claims, which take years to adjust and should be
+    tracked as their own population.
+  owners:
+    engineering: [ethan.lee@databricks.com]
+    business: [ethan.lee@databricks.com]   # answers the Gate 3 acceptance questions
+    data: [ethan.lee@databricks.com]            # answers the Gate 1 and Gate 2 data questions
+
+toolkit:
+  sdk_version: 0.1.14                      # the installed wtw-agentic-de
+  genie_build_waves_version: v0.2.2   # the build runner this SDK ships
+
+sources:
+  systems:
+    - name: Claims and policy sources
+      # Schemas to profile (catalog.schema). Profiling proposes the tables; Gate 1 asks you to confirm them.
+      schemas: [crb_we_di_dev.raw, crb_we_di_dev.transform, crb_we_di_dev.published]
+      # tables: [<catalog.schema.table>]           # or name tables instead of whole schemas
+  # Optional: documents read for business rules, KPI formulas, joins, filters and definitions
+  # (data dictionaries, manuals, KPI definitions, mapping sheets, meeting notes). Volume folders or
+  # files; every item the build extracts cites its file, and defined terms become glossary pages.
+  # context:
+  #   - /Volumes/<catalog>/<schema>/<volume>/context/
+  # Optional: exports of existing reports whose numbers the build should reproduce.
+  # dashboards:
+  #   - /Volumes/<catalog>/<schema>/<volume>/reports/
+
+# Optional: answers the owners already know, so the gates do not ask them again.
+# pinned_decisions:
+#   - id: <snake_case_id>
+#     question: <the question, e.g. Is incurred reported gross or net of recoveries?>
+#     answer: <the answer, e.g. Net of recoveries by default>
+#     decided_by: <email or group>                # optional
+
+data_engineering:
+  enabled: true                       # build a pipeline from the sources (false: model the sources as they are)
+  # Optional: totals from the business's own system that the pipeline must reconcile to (Gate 2).
+  reconciliation:
+    controls:
+      - name: client_incurred_claims
+        path: claims/incurred_by_client/pdf/
+        format: pdf
+        authority: authoritative
+        keys: [client_id, underwriting_year, currency_code]
+        measures: [incurred, paid, outstanding]
+        currency: native
+        as_of: "2026-12-20"
+        tolerance: {relative: 0.001, absolute: 1.00}
+        pdf:
+          columns:
+            underwriting_year: ["Underwriting year"]
+            currency_code: ["Currency"]
+            paid: ["Paid"]
+            outstanding: ["Outstanding"]
+            incurred: ["Incurred"]
+          page_fields:
+            client_id: 'Client ID:\s*(\d+)'
+          total_rows: '^Total'
+          numbers: {thousands: ",", decimal: ".", negative: parentheses}
+          checks: ["incurred = paid + outstanding"]
+
+# Precedents and lessons: data engineering builds only (data_engineering.enabled: true); ignored
+# otherwise. Session 02 reads earlier builds' LESSONS.md files and published "Decisions: <project>"
+# Pages, and Gate 1 asks whether each decision carries over (docs/design/precedents.md). init adds
+# this block with the SDK lessons volume when it is missing.
+# precedents:
+#   lessons_path: /Volumes/<sdk_catalog>/<sdk_schema>/lessons/
+#   page_domains: [<Discover domain name or id>]   # extra domains to read decisions Pages from
+
+build:
+  branch: genie-build-development                  # the branch you are on; the build commits here, never to main
+  # Optional, after Gate 1: hard limits for the pipeline wave, from the Gate 1 README "Data quality
+  # budget" (rows the design drops or warns on). Unset: the counts are reported, not enforced.
+  # pipeline_budget: {max_failed_records: 5, max_dropped_records: 4}
+
+# Optional: glossary terms your owners define (used word for word; they win over web research).
+# The client glossary shipped with the SDK (16 CRB terms) is included and published once, in the
+# parent of pages_domain (or pages_domain itself when it is top level). Existing pages there are
+# reused, never overwritten. See docs/design/shared-glossary.md.
+# glossary:
+#   default: true                       # false: leave out the client glossary
+#   shared_domain: <Discover domain>    # instead of the parent of pages_domain
+#   terms:
+#     - term: Loss ratio
+#       definition: <your definition>
+#       synonyms: [LR]
+#       scope: domain                   # default; shared: publish in the shared domain
+#     - term: Claim
+#       definition: <this project's wording>
+#       override: true                  # needed to replace a client glossary term; asked at Gate 1
+
+environments:
+  dev:
+    workspace_host: https://adb-7405619166352827.7.azuredatabricks.net
+    bundle_target: dev
+    # SQL warehouse for profiling and validation. Yours: 49d0d3201c3e37a0 (ethan-genie-build-waves-serverless); 9b2a4bf687b0b607 (Serverless Starter Warehouse).
+    warehouse_id: 9b2a4bf687b0b607
+    # Where the build writes: transform (pipeline) and published (semantic layer) schemas. In the dev
+    # target they get your dev_<user>_ prefix. Existing schemas are used as they are; missing ones are
+    # created (you need CREATE SCHEMA on the catalog). The metric views go to published_schema; add
+    # semantic_schema: <name> to give them their own schema. Catalogs you can see: crb_we_di_dev, crb_we_marine_uat, crb_we_wtw_agentic_de_dev.
+    destination: {catalog: crb_we_marine_uat, transform_schema: transform_v2, published_schema: published_v2}
+    # The SDK schema your platform admin set up (it holds the SDK wheels and skills).
+    sdk: {catalog: crb_we_wtw_agentic_de_dev, schema: ontology_sdk}
+    pages_domain: CRB Marine/Cargo   # publishes the glossary pages; omit to dry run them
+    controls_root: /Volumes/crb_we_marine_uat/raw/controls   # needed with reconciliation controls
+    # readers: [<group>]                            # who can query the Genie Agents
+
+# Precedents and lessons (data engineering builds only; docs/design/precedents.md). Added by init.
+precedents:
+  lessons_path: /Volumes/crb_we_wtw_agentic_de_dev/ontology_sdk/lessons/
+  page_domains: []

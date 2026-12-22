@@ -1,0 +1,79 @@
+{
+  "generated_by": "wtw-agentic-de init (do not edit; change project.yaml and rerun)",
+  "request": "Give us marine cargo loss ratio by underwriting year, client and conveyance, gross and net of recoveries, in original currency and USD. Track general average claims separately.",
+  "systems": [
+    {
+      "name": "Claims and policy sources",
+      "schemas": [
+        "crb_we_di_dev.raw",
+        "crb_we_di_dev.transform",
+        "crb_we_di_dev.published"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "name": "client_incurred_claims",
+      "path": "/Volumes/crb_we_marine_uat/raw/controls/claims/incurred_by_client/pdf/",
+      "format": "table",
+      "authority": "authoritative",
+      "keys": [
+        "client_id",
+        "underwriting_year",
+        "currency_code"
+      ],
+      "measures": [
+        "incurred",
+        "paid",
+        "outstanding"
+      ],
+      "currency": "native",
+      "as_of": "2026-12-20",
+      "tolerance": {
+        "relative": 0.001,
+        "absolute": 1.0
+      },
+      "pdf": {
+        "columns": {
+          "underwriting_year": [
+            "Underwriting year"
+          ],
+          "currency_code": [
+            "Currency"
+          ],
+          "paid": [
+            "Paid"
+          ],
+          "outstanding": [
+            "Outstanding"
+          ],
+          "incurred": [
+            "Incurred"
+          ]
+        },
+        "page_fields": {
+          "client_id": "Client ID:\\s*(\\d+)"
+        },
+        "total_rows": "^Total",
+        "numbers": {
+          "thousands": ",",
+          "decimal": ".",
+          "negative": "parentheses"
+        },
+        "checks": [
+          "incurred = paid + outstanding"
+        ]
+      },
+      "origin": "pdf",
+      "table": "crb_we_marine_uat.dev_ethan_lee_transform_v2._control_client_incurred_claims"
+    }
+  ],
+  "destination": {
+    "catalog": "crb_we_marine_uat",
+    "transform_schema": "dev_ethan_lee_transform_v2",
+    "published_schema": "dev_ethan_lee_published_v2",
+    "semantic_schema": "dev_ethan_lee_published_v2"
+  },
+  "pipeline_bundle_dir": "data-pipelines",
+  "pinned_decisions": []
+}
