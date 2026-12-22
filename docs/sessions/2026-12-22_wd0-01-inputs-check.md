@@ -46,3 +46,17 @@ None.
 ## Requests
 
 None.
+
+## Re-validation (run 38903460339659, already completed)
+
+The d0 gate of run 545317039190955 failed only on the git push (HTTP 403 to origin), not on this session. This run re-validated without changing any owned file or re-running `extract-controls`:
+
+* Branch `genie-build-development` at `a3b90e0`, working tree clean.
+* SDK 0.1.14 installed from the released wheel; `validate_config` 0 errors.
+* `expand_tables` on the `de_sources.json` sources: the same 15 tables; `check_access` no problems.
+* Control path still has 43 PDFs; `_control_client_incurred_claims` has 220 rows, 11 columns. Extraction report present.
+* Destination unchanged: transform schema exists (same 2 non-pipeline `_control_` tables), published schema not yet created, catalog owned by the build user (creatable).
+* Lessons dir readable (`seed_cargo_demo`, `seed_hull_demo`). Pages domain readability not re-checked (unchanged config).
+* `docs/inputs_report.md` still matches; not edited.
+
+Owner action outside this session: fix GitHub push permission for `esalohs/loss-ratio-marine-cargo` so the d0 integrator can push.
