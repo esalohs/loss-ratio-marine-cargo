@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "project": "loss_ratio_marine_cargo",
+  "produced_by": {"session": "22", "run_id": "38903460339659", "written_at": "2026-12-22T23:30:00Z"},
+  "tables": [
+    {"id": "crb_we_di_dev.transform.stg__eclipse_loss", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "One row per Eclipse claim movement (LossId)", "primary_key": ["LossId"], "row_count": 4471, "profile": "docs/data_profiles/stg__eclipse_loss.md"},
+    {"id": "crb_we_di_dev.transform.int__eclipse_claims_rebuilt", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "One row per broker claim, currency and interest", "primary_key": ["BrokerClaimNumber", "CurrencyCode", "interest"], "row_count": 670, "profile": "docs/data_profiles/int__eclipse_claims_rebuilt.md"},
+    {"id": "crb_we_di_dev.published.loss_claims", "system": "Claims and policy sources", "layer": "source", "role": "dimension", "grain": "One row per claim", "primary_key": ["claim_id"], "row_count": 223, "profile": "docs/data_profiles/loss_claims.md"},
+    {"id": "crb_we_di_dev.published.loss_claims_financial_detail", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "One row per claim financial detail record (claim x currency x party role)", "primary_key": ["loss_claims_financial_detail_id"], "row_count": 447, "profile": "docs/data_profiles/loss_claims_financial_detail.md"},
+    {"id": "crb_we_di_dev.published.claim_policy", "system": "Claims and policy sources", "layer": "source", "role": "bridge", "grain": "One row per claim policy", "primary_key": ["claim_policy_id"], "row_count": 219, "profile": "docs/data_profiles/claim_policy.md"},
+    {"id": "crb_we_di_dev.raw.pas_policy", "system": "Claims and policy sources", "layer": "source", "role": "dimension", "grain": "One row per policy in the policy admin system", "primary_key": ["policy_id"], "row_count": 219, "profile": "docs/data_profiles/pas_policy.md"},
+    {"id": "crb_we_di_dev.raw.fx_rates", "system": "Claims and policy sources", "layer": "source", "role": "reference", "grain": "One row per currency, rate type and effective date", "primary_key": ["currency_code", "rate_type", "effective_date"], "row_count": 30312, "profile": "docs/data_profiles/fx_rates.md"},
+    {"id": "crb_we_di_dev.raw.client_party", "system": "Claims and policy sources", "layer": "source", "role": "dimension", "grain": "One row per client party", "primary_key": ["party_id"], "row_count": 48, "profile": "docs/data_profiles/client_party.md"}
+  ],
+  "joins": []
+}
