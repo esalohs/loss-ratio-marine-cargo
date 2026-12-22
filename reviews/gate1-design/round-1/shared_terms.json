@@ -1,0 +1,136 @@
+{
+  "domain": "domains/c1589a62-5933-4abc-a8f6-b9396d370725",
+  "how": "parent of pages_domain",
+  "dry_run": true,
+  "notes": [],
+  "pages": [
+    {
+      "term": "Claim",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Claim section",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Claimant",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Client",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Coverage",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Damage",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Incident",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Insurer",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Layer",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Loss",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Movement",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Participation",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Placement",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Policy",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Reserve",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    },
+    {
+      "term": "Settlement",
+      "action": "create",
+      "page_id": null,
+      "status": "DRAFT",
+      "reason": "not in the shared domain",
+      "dry_run": true
+    }
+  ]
+}

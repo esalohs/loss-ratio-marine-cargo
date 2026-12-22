@@ -1,0 +1,594 @@
+version: 1
+gate: design
+round: 1
+build_run_id: '38903460339659'
+created: "2026-12-22"
+readme: README.md
+questions:
+- id: source_table_scope
+  type: confirm_list
+  question: Which source tables should the pipeline read?
+  context: 8 tables proposed for inclusion and 7 for exclusion (session 20 scope, confirmed by d2 profiling).
+  evidence: README.md#source-table-scope
+  affects:
+  - docs/design/pipeline_design.md
+  items:
+  - value: crb_we_di_dev.transform.stg__eclipse_loss
+    recommended: include
+    reason: Movement grain; lineage and attributes (amounts come from the curated layers).
+    answer: null
+  - value: crb_we_di_dev.transform.int__eclipse_claims_rebuilt
+    recommended: include
+    reason: Claim x currency x interest; source of the general average split; ties to financial detail on 224/224 pairs.
+    answer: null
+  - value: crb_we_di_dev.transform.int__eclipse_participations_rebuilt
+    recommended: exclude
+    reason: Same grain as published financial detail without an interest split.
+    answer: null
+  - value: crb_we_di_dev.published.loss_claims
+    recommended: include
+    reason: 'Claim dimension: policy, client, dates, status.'
+    answer: null
+  - value: crb_we_di_dev.published.loss_claims_financial_detail
+    recommended: include
+    reason: Incurred, paid, outstanding per participation; reproduces the control 220/220.
+    answer: null
+  - value: crb_we_di_dev.published.claim_policy
+    recommended: include
+    reason: Bridge from claim to policy.
+    answer: null
+  - value: crb_we_di_dev.raw.pas_policy
+    recommended: include
+    reason: Only source of premium and inception date.
+    answer: null
+  - value: crb_we_di_dev.raw.fx_rates
+    recommended: include
+    reason: USD conversion rates.
+    answer: null
+  - value: crb_we_di_dev.raw.client_party
+    recommended: include
+    reason: Client dimension.
+    answer: null
+  - value: crb_we_di_dev.raw.eclipse_loss
+    recommended: exclude
+    reason: Duplicate of staging; 82 extra rows of 4 claims not in the claim tables.
+    answer: null
+  - value: crb_we_di_dev.published.claims_stats_policy_summary
+    recommended: exclude
+    reason: Report output; cross-check only.
+    answer: null
+  - value: crb_we_di_dev.published.claims_stats_claim_lines
+    recommended: exclude
+    reason: Report output; cannot support general average tracking.
+    answer: null
+  - value: crb_we_di_dev.published.contract_check_results
+    recommended: exclude
+    reason: Source pipeline check log.
+    answer: null
+  - value: crb_we_di_dev.published.test_results
+    recommended: exclude
+    reason: Source pipeline test log.
+    answer: null
+  - value: crb_we_di_dev.published.report_parse_results
+    recommended: exclude
+    reason: Parsed-report test artefacts.
+    answer: null
+  changes:
+    exclude:
+      kind: pipeline
+      description: Remove an excluded table from the pipeline inputs and re-check the control reconciliation.
+      targets:
+      - docs/design/pipeline_design.md
+- id: claim_amount_source
+  type: choice
+  question: Which layer should claim amounts (incurred, paid, outstanding) come from?
+  context: Curated financial detail reproduces the client incurred control exactly; no tested rule on the movement layer does.
+  evidence: README.md#claim-amount-source
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - curated_financial_detail
+  - rebuild_from_movements
+  recommended: curated_financial_detail
+  rationale: The curated claim financials reproduce the authoritative client statement on every key; the movement history nets reversals and does not.
+  depends_on:
+  - The client statement of incurred claims is the reference for claim amounts
+  - Claim movement history contains reversals that cancel out
+  scope: line_of_business
+  answer: null
+  changes:
+    curated_financial_detail:
+      kind: none
+      description: No change to the design.
+    rebuild_from_movements:
+      kind: pipeline
+      description: Derive claim amounts from movements; a rule that reproduces the control must be found first.
+      targets:
+      - t_claim_financials
+- id: general_average_split
+  type: choice
+  question: How should general average claims be tracked separately?
+  context: The claim x interest layer ties to the curated totals and carries general average as its own interest (1 claim, USD 91,000 paid today).
+  evidence: README.md#general-average
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - interest_section_of_claim
+  - whole_claim_flag
+  - not_separated
+  recommended: interest_section_of_claim
+  rationale: General average is a section of a cargo claim, so splitting by section keeps cargo and general average amounts apart without double counting.
+  depends_on:
+  - General average is recorded as its own section within a cargo claim
+  scope: line_of_business
+  answer: null
+  changes:
+    interest_section_of_claim:
+      kind: none
+      description: No change to the design.
+    whole_claim_flag:
+      kind: pipeline
+      description: Flag whole claims with any general average and report them apart.
+      targets:
+      - claim_loss
+      - policy_loss_ratio
+    not_separated:
+      kind: pipeline
+      description: Drop the general average split columns.
+      targets:
+      - claim_loss
+      - policy_loss_ratio
+- id: underwriting_year_definition
+  type: choice
+  question: Which date defines the underwriting year?
+  context: Default is the policy inception year; the control reconciles on that basis.
+  evidence: README.md#underwriting-year
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - policy_inception_year
+  - accident_year
+  recommended: policy_inception_year
+  rationale: Underwriting year attaches losses to the year the risk was written; the client statement groups on the inception year.
+  depends_on:
+  - Policies are annual
+  - The client statement reports by year of policy inception
+  scope: line_of_business
+  answer: null
+  changes:
+    policy_inception_year:
+      kind: none
+      description: No change to the design.
+    accident_year:
+      kind: pipeline
+      description: Group losses by accident date year; premium stays on inception year.
+      targets:
+      - t_claim
+      - policy_loss_ratio
+- id: client_grain
+  type: choice
+  question: Which client identifier should the client breakdown use?
+  context: Local party reproduces the control; 5 parties share a global group id.
+  evidence: README.md#client-grain
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - local_party
+  - global_group
+  recommended: local_party
+  rationale: The client statement lists the local client; grouping to the global parent would merge clients the statement keeps apart.
+  depends_on:
+  - The client statement is issued per local client
+  - Some clients belong to a wider client group
+  scope: line_of_business
+  answer: null
+  changes:
+    local_party:
+      kind: none
+      description: No change to the design.
+    global_group:
+      kind: pipeline
+      description: Roll clients up to the global group id.
+      targets:
+      - t_client
+      - claim_loss
+      - policy_loss_ratio
+- id: precedent_seed_cargo_demo_earned_premium_denominator
+  type: choice
+  question: seed_cargo_demo used earned premium as the loss ratio denominator. Use it here?
+  context: Only written gross premium exists in the sources, so earned premium cannot be computed without new data or an earning rule.
+  evidence: README.md#premium-basis
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - carry_over
+  - change
+  - not_applicable
+  recommended: change
+  rationale: Written gross premium is the only premium recorded; earned premium needs an earning pattern or data not in the sources.
+  depends_on:
+  - Only written premium is recorded
+  - Policies are annual
+  scope: general
+  answer: null
+  changes:
+    carry_over:
+      kind: pipeline
+      description: Add an earning rule (for example pro rata over the policy period) to derive earned premium.
+      targets:
+      - t_policy
+      - policy_loss_ratio
+    change:
+      kind: none
+      description: No change to the design.
+    not_applicable:
+      kind: none
+      description: No change to the design.
+  note: null
+- id: premium_client_attribution
+  type: choice
+  question: How should premium be attributed to clients?
+  context: Each policy with claims has one claim client; the insured name matches a client for all 219 policies.
+  evidence: README.md#premium-client
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - claim_client_then_insured_name
+  - insured_name_only
+  recommended: claim_client_then_insured_name
+  rationale: The claim client agrees with the insured on every policy with claims, and the insured name covers the policies without claims.
+  depends_on:
+  - Each policy covers one client
+  scope: line_of_business
+  answer: null
+  changes:
+    claim_client_then_insured_name:
+      kind: none
+      description: No change to the design.
+    insured_name_only:
+      kind: pipeline
+      description: Attribute all premium by insured name.
+      targets:
+      - t_policy
+- id: precedent_seed_cargo_demo_currency_conversion
+  type: choice
+  question: seed_cargo_demo converted to USD at month-end rates. Use it here?
+  context: This book has 3 claim currencies and month-end rates exist, but the request also asks for original currency.
+  evidence: README.md#currency
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - carry_over
+  - change
+  - not_applicable
+  recommended: change
+  rationale: Keep original currency amounts and add USD amounts, rather than replacing original currency.
+  depends_on:
+  - Claims are recorded in more than one currency
+  - Owners want original currency amounts as well as USD
+  scope: general
+  answer: null
+  changes:
+    carry_over:
+      kind: pipeline
+      description: Report USD only at month-end rates.
+      targets:
+      - claim_loss
+      - policy_loss_ratio
+    change:
+      kind: none
+      description: No change to the design.
+    not_applicable:
+      kind: none
+      description: No change to the design.
+  note: null
+- id: fx_rate_type
+  type: choice
+  question: Which rate type converts claim amounts to USD?
+  context: 4 rate types exist; ECLIPSE is used by the existing report.
+  evidence: README.md#fx-rate-type
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - eclipse
+  - close
+  - current
+  - average
+  recommended: eclipse
+  rationale: The existing claims report uses the claims system rate, so USD figures stay comparable.
+  depends_on:
+  - The claims system publishes its own conversion rate
+  scope: line_of_business
+  answer: null
+  changes:
+    eclipse:
+      kind: none
+      description: No change to the design.
+    close:
+      kind: pipeline
+      description: Use CLOSE rates.
+      targets:
+      - t_fx_rate
+    current:
+      kind: pipeline
+      description: Use CRRNT rates.
+      targets:
+      - t_fx_rate
+    average:
+      kind: pipeline
+      description: Use AVG rates.
+      targets:
+      - t_fx_rate
+- id: fx_rate_date
+  type: choice
+  question: At which date are claim amounts converted to USD?
+  context: Default is the latest rate on or before the valuation date; the latest rate is 20 days earlier.
+  evidence: README.md#fx-rate-date
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - valuation_date_as_of
+  - movement_date
+  - month_end_before_valuation
+  recommended: valuation_date_as_of
+  rationale: Outstanding and incurred are balances at the valuation date, so one rate at that date gives a consistent snapshot.
+  depends_on:
+  - Amounts are reported as balances at a valuation date
+  scope: line_of_business
+  answer: null
+  changes:
+    valuation_date_as_of:
+      kind: none
+      description: No change to the design.
+    movement_date:
+      kind: pipeline
+      description: Convert each movement at its own date.
+      targets:
+      - t_claim_interest
+      - claim_loss
+    month_end_before_valuation:
+      kind: pipeline
+      description: Use the last month-end rate before valuation.
+      targets:
+      - t_fx_rate
+- id: original_currency_loss_ratio
+  type: choice
+  question: How is the loss ratio expressed in original currency when premium is in USD only?
+  context: Premium is all USD; claims are USD, GBP and EUR.
+  evidence: README.md#original-currency-loss-ratio
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - usd_ratio_with_original_amounts
+  - ratio_per_currency_converted_premium
+  - usd_only
+  recommended: usd_ratio_with_original_amounts
+  rationale: A ratio needs premium and losses in one currency; showing loss amounts in original currency next to a USD ratio avoids inventing premium splits.
+  depends_on:
+  - Premium is charged in one currency
+  - Claims are paid in several currencies
+  scope: line_of_business
+  answer: null
+  changes:
+    usd_ratio_with_original_amounts:
+      kind: none
+      description: No change to the design.
+    ratio_per_currency_converted_premium:
+      kind: pipeline
+      description: Convert premium into each claim currency and compute a ratio per currency.
+      targets:
+      - policy_loss_ratio
+    usd_only:
+      kind: pipeline
+      description: Drop original currency measures.
+      targets:
+      - claim_loss
+- id: net_of_recoveries
+  type: choice
+  question: How is net of recoveries computed?
+  context: All recovery amounts are 0 today, so net equals gross.
+  evidence: README.md#net-of-recoveries
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - gross_minus_recoveries
+  - gross_only
+  recommended: gross_minus_recoveries
+  rationale: Net of recoveries subtracts salvage and subrogation from gross; keeping the column ready means future recoveries flow through.
+  depends_on:
+  - Recoveries are recorded against claims
+  scope: line_of_business
+  answer: null
+  changes:
+    gross_minus_recoveries:
+      kind: none
+      description: No change to the design.
+    gross_only:
+      kind: pipeline
+      description: Drop net measures.
+      targets:
+      - claim_loss
+      - policy_loss_ratio
+- id: staging_claim_filter
+  type: choice
+  question: Should the 4 claims present only in raw claim movements be included?
+  context: 82 raw movement rows of 4 claims are absent from staging and from the curated claim tables.
+  evidence: README.md#staging-claim-filter
+  affects:
+  - docs/design/pipeline_design.md
+  options:
+  - follow_curated_layers
+  - include_raw_claims
+  recommended: follow_curated_layers
+  rationale: The curated layers and the client statement agree without these claims.
+  depends_on:
+  - The client statement does not include these claims
+  scope: project
+  answer: null
+  changes:
+    follow_curated_layers:
+      kind: none
+      description: No change to the design.
+    include_raw_claims:
+      kind: pipeline
+      description: Add the 4 raw-only claims from raw movements.
+      targets:
+      - t_claim
+      - t_claim_financials
+- id: conveyance_source
+  type: data_gap
+  question: Where is the conveyance (vessel, air, road, rail) of each shipment recorded?
+  context: No source column holds conveyance; the dimension is unknown until provided.
+  evidence: README.md#conveyance
+  affects:
+  - docs/design/pipeline_design.md
+  owner: Build owner / marine cargo claims team
+  request: Provide a source with conveyance per policy or claim, or agree to proceed without the conveyance breakdown.
+  answer: null
+  location: null
+  changes:
+    provided:
+      kind: pipeline
+      description: Join the conveyance source and populate the conveyance dimension.
+      targets:
+      - t_claim
+      - claim_loss
+      - policy_loss_ratio
+      additive: true
+- id: earned_premium_source
+  type: data_gap
+  question: Is earned premium (or an earning pattern) available?
+  context: Only written gross premium exists.
+  evidence: README.md#premium-basis
+  affects:
+  - docs/design/pipeline_design.md
+  owner: Build owner / underwriting finance
+  request: Provide earned premium per policy and period, or confirm written premium is the denominator.
+  answer: null
+  location: null
+  changes:
+    provided:
+      kind: pipeline
+      description: Add earned premium to the policy table and loss ratio.
+      targets:
+      - t_policy
+      - policy_loss_ratio
+      additive: true
+- id: control_client_incurred_claims
+  type: finding
+  question: Accept the reconciliation of the client incurred claims control?
+  finding: 220/220 client x underwriting year x currency keys are within tolerance; totals incurred 24,668,994, paid 24,598,994, outstanding 70,000 match exactly.
+  evidence: README.md#control-reconciliation
+  affects:
+  - docs/design/pipeline_design.md
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: pipeline
+      description: Revisit the reconciliation rule.
+      targets:
+      - docs/design/pipeline_design.md
+    accept:
+      kind: none
+      description: No change to the design.
+- id: join_failed_loss_claims_to_client_party_global
+  type: finding
+  question: Accept that the design does not use join loss_claims_to_client_party_global?
+  finding: Claim client matched to the global group id leaves 10.31% orphans. The design uses the claim client on the local party id instead.
+  evidence: README.md#joins
+  affects:
+  - docs/design/pipeline_design.md
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: No change to the design.
+    fix:
+      kind: pipeline
+      description: Repair the client mapping and use this join.
+      targets:
+      - t_claim
+      - t_client
+- id: join_failed_stg_to_client_party_global
+  type: finding
+  question: Accept that the design does not use join stg_to_client_party_global?
+  finding: Movement client id matched to the global group id is many-to-many. The design uses the claim client on the local party id instead.
+  evidence: README.md#joins
+  affects:
+  - docs/design/pipeline_design.md
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: No change to the design.
+    fix:
+      kind: pipeline
+      description: Repair the client mapping and use this join.
+      targets:
+      - t_claim
+      - t_client
+- id: join_failed_stg_to_client_party
+  type: finding
+  question: Accept that the design does not use join stg_to_client_party?
+  finding: Movement client id matched to the local party id leaves 10.53% orphans. The design uses the claim client on the local party id instead.
+  evidence: README.md#joins
+  affects:
+  - docs/design/pipeline_design.md
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: No change to the design.
+    fix:
+      kind: pipeline
+      description: Repair the client mapping and use this join.
+      targets:
+      - t_claim
+      - t_client
+- id: precedents_carry_over
+  type: confirm_list
+  question: Carry over these precedent decisions unchanged?
+  evidence: README.md#precedents
+  affects:
+  - docs/design/pipeline_design.md
+  items:
+  - value: seed_cargo_demo/ibnr_excluded
+    recommended: include
+    reason: 'Condition holds: the sources hold no IBNR amounts; loss ratio uses reported claims only.'
+    answer: null
+  changes:
+    exclude:
+      kind: pipeline
+      description: Add an IBNR provision to incurred.
+      targets:
+      - policy_loss_ratio
+- id: precedents_not_applicable
+  type: confirm_list
+  question: Confirm these precedent decisions do not apply (include = agree it does not apply)?
+  evidence: README.md#precedents
+  affects:
+  - docs/design/pipeline_design.md
+  items:
+  - value: seed_cargo_demo/net_of_reinsurance
+    recommended: include
+    reason: 'Condition does not hold: no reinsurance amounts are recorded; the request''s net is net of recoveries, asked separately.'
+    answer: null
+  - value: seed_hull_demo/claim_count_basis
+    recommended: include
+    reason: 'Condition does not hold: catastrophe event identifiers are always empty, so claims cannot be counted per event.'
+    answer: null
+  changes:
+    exclude:
+      kind: pipeline
+      description: Reconsider the precedent for this build.
+      targets:
+      - docs/design/pipeline_design.md
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null

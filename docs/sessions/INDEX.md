@@ -2,6 +2,7 @@
 
 One line per session summary, newest first: date, wave, session id, title, mode, status.
 
+* 2026-12-22 | wave d3 | 23 | Design and Gate 1 review package | edit | pass | [summary](2026-12-22_wd3-23-design-package.md)
 * 2026-12-22 | wave d2 | 04 | Deep EDA | edit | pass | [summary](2026-12-22_wd2-04-deep-eda.md)
 * 2026-12-22 | wave d2 | 22 | Cross-system join proofs | edit | pass | [summary](2026-12-22_wd2-22-join-proofs.md)
 * 2026-12-22 | wave d1 | 02 | Domain research | edit | pass | [summary](2026-12-22_wd1-02-domain-research.md)
