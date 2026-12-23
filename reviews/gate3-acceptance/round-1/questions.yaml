@@ -1,0 +1,194 @@
+version: 1
+gate: acceptance
+round: 1
+build_run_id: '773534597223331'
+created: "2026-12-23"
+readme: README.md
+questions:
+- id: benchmark_a_050
+  type: finding
+  question: Fix the expected answer of benchmark question a-050 (claims with cargo, expenses and general average sections)?
+  context: Remaining tuning failure classed benchmark defect.
+  finding: The question reads as an intersection count (claims with all three sections), but the expected SQL returns a count per section, so a correct intersection answer is graded wrong.
+  evidence: README.md#benchmark-a-050
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  recommended: fix
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Rewrite the a-050 expected SQL to count distinct claims that have all three sections (or reword the question to ask for a count per section), then regrade.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-050
+    accept:
+      kind: none
+      description: Keep a-050 as it is and record it as a known benchmark defect.
+- id: benchmark_b_112
+  type: finding
+  question: Fix the expected answer of benchmark question b-112 (top ten clients by premium with gross loss ratio)?
+  context: Remaining tuning failure classed benchmark defect.
+  finding: The expectation returns Client Name only, while x-009 and the client comments in the metric views identify clients by Client ID with Client Name, so the agent's answer with both is graded wrong.
+  evidence: README.md#benchmark-b-112
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  recommended: fix
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Change the b-112 expected SQL to return Client ID with Client Name, as x-009 does, then regrade.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-112
+    accept:
+      kind: none
+      description: Keep b-112 as it is and record it as a known benchmark defect.
+- id: benchmark_b_121
+  type: finding
+  question: Fix the expected answer of benchmark question b-121 (valuation date of the policy loss figures)?
+  context: Remaining tuning failure classed benchmark defect.
+  finding: The expected SQL adds Policy Count, which the question does not ask for, so an answer with the valuation date only is graded wrong.
+  evidence: README.md#benchmark-b-121
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  recommended: fix
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Remove Policy Count from the b-121 expected SQL so it returns the valuation date only, then regrade.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-121
+    accept:
+      kind: none
+      description: Keep b-121 as it is and record it as a known benchmark defect.
+- id: benchmark_x_035
+  type: finding
+  question: Fix benchmark question x-035 (client statement keys off from the claims data by more than one unit)?
+  context: Remaining tuning failure classed benchmark defect.
+  finding: The expected result is empty because the statement and the claims data agree on every key, so the grader always marks the question needs_review and it can never pass.
+  evidence: README.md#benchmark-x-035
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  recommended: fix
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Rewrite x-035 so its expected result is not empty (for example ask for the number of keys off by more than one unit, expected 0), then regrade.
+      targets:
+      - docs/tuning/benchmark/cross_view.yml
+      - x-035
+    accept:
+      kind: none
+      description: Keep x-035 as it is and record it as a known benchmark defect.
+- id: report_r3_t05_broker_offices
+  type: finding
+  question: The agent answered 0 instead of 3 to 'How many clients are broker offices?'. Fix, accept or investigate?
+  context: Failed report-simulation answer (R3 Client Account Executive, turn 5).
+  finding: The agent counted broker-office clients in the policy loss ratio view, which only holds clients with policies; the 3 broker-office clients in the client dimension do not appear there, so the loss ratio views cannot answer the question.
+  evidence: README.md#report-r3-t05
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+  - docs/evaluation/report_simulation_results.md
+  recommended: investigate
+  answer: null
+  changes:
+    fix:
+      kind: metric_view
+      description: Expose every client with the broker-office flag in a metric view (a client count measure over all clients, not only clients with policies) and say in the comment that the loss ratio views only hold clients with policies.
+      targets:
+      - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+      - Is Broker Office
+    accept:
+      kind: none
+      description: Accept that clients without policies are outside the loss ratio semantic layer.
+- id: report_r3_t06_clients_no_claims
+  type: finding
+  question: The agent answered 3 instead of 1 to 'How many clients have policies but no claims at all?'. Fix or accept?
+  context: Failed report-simulation answer (R3 Client Account Executive, turn 6).
+  finding: The agent counted clients with at least one claim-free policy using the per-policy Has Claims flag; the question asks for clients with no claims on any of their policies.
+  evidence: README.md#report-r3-t06
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+  - docs/evaluation/report_simulation_results.md
+  recommended: fix
+  answer: null
+  changes:
+    fix:
+      kind: metric_view
+      description: Say in the Has Claims comment that the flag is per policy, and add a client-level measure counting clients with no claims on any policy.
+      targets:
+      - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+      - Has Claims
+    accept:
+      kind: none
+      description: No change; client-level claim-free counts stay unsupported.
+- id: report_r4_t02_fx_rates
+  type: finding
+  question: The agent did not return the FX rates to USD for GBP and EUR claims. Fix or accept?
+  context: Failed report-simulation answer (R4 Finance and Reconciliation Analyst, turn 2).
+  finding: The claims view exposes the FX rate type and rate date but not the rate to USD, so the agent returned a claim count per currency instead of the rates (expected EUR 1.09, GBP 1.27).
+  evidence: README.md#report-r4-t02
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
+  - docs/evaluation/report_simulation_results.md
+  recommended: fix
+  answer: null
+  changes:
+    fix:
+      kind: metric_view
+      description: Add the FX rate to USD used for the USD amounts as a dimension of the claims metric view, with a comment naming the rate type and rate date.
+      targets:
+      - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
+      - FX Rate to USD
+    accept:
+      kind: none
+      description: No change; the FX rates stay out of the semantic layer.
+- id: publish_pages
+  type: choice
+  question: Publish this project's glossary Pages after sign-off? Publishing also makes this project's decisions available to future builds as precedents.
+  context: 23 project Pages and 16 shared Pages are DRAFT; publishing also publishes the Decisions page of this project, which future builds read as precedents.
+  evidence: README.md#publish-pages
+  affects:
+  - docs/pages/pages_results.md
+  options:
+  - 'yes'
+  - 'no'
+  - later
+  recommended: later
+  rationale: The Pages are drafts on development data; publish once the owners have reviewed their wording, which also releases this project's decisions to future builds.
+  depends_on:
+  - The glossary wording has been reviewed by the business owners
+  scope: project
+  answer: null
+  changes:
+    'yes':
+      kind: none
+      description: No build change; the owner runs wtw-agentic-de publish-pages after sign-off.
+    'no':
+      kind: none
+      description: No build change; Pages stay DRAFT.
+    later:
+      kind: none
+      description: No build change; publishing is decided later.
+- id: other_changes
+  type: free_text
+  question: Anything else you want changed before accepting the build (for example x-020, a measure, or a Page wording)?
+  context: Leave empty when there is nothing else.
+  evidence: README.md#other-changes
+  required: false
+  affects:
+  - docs/rework/
+  rationale: The findings above cover the classed failures only; owners may see gaps the benchmark and the report simulation did not test.
+  depends_on: []
+  scope: project
+  answer: null
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null

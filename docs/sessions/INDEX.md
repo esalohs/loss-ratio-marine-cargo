@@ -2,6 +2,7 @@
 
 One line per session summary, newest first: date, wave, session id, title, mode, status.
 
+* 2026-12-23 | wave a1 | 27 | Gate 3 review package | edit | pass | [summary](2026-12-23_wa1-27-gate3-package.md)
 * 2026-12-23 | wave 14 | 18 | Independent Report Simulation | edit | pass | [summary](2026-12-23_w14-18-report-simulation.md)
 * 2026-12-23 | wave 13 | 17 | Tuning Iteration 6 (Conditional) & Tuning Summary (re-validation after owner acceptance, run 773534597223331) | edit | pass | [summary](2026-12-23_w13-17-revalidate-owner-acceptance.md)
 * 2026-12-23 | wave 13 | 17 | Tuning Iteration 6 (Conditional) & Tuning Summary | edit | pass | [summary](2026-12-23_w13-17-tuning-plan-06-summary.md)
