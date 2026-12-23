@@ -2,6 +2,7 @@
 
 One line per session summary, newest first: date, wave, session id, title, mode, status.
 
+* 2026-12-23 | wave 13 | 17 | Tuning Iteration 6 (Conditional) & Tuning Summary | edit | pass | [summary](2026-12-23_w13-17-tuning-plan-06-summary.md)
 * 2026-12-23 | wave 12 | 16 | Tuning Iteration 5 (Conditional, MV-First) | edit | pass | [summary](2026-12-23_w12-16-tuning-plan-05.md)
 * 2026-12-23 | wave 11 | 15 | Tuning Iteration 4 (Conditional, MV-First) | edit | pass | [summary](2026-12-23_w11-15-tuning-plan-04.md)
 * 2026-12-23 | wave 10 | 14 | Tuning Iteration 3 (MV-First) | edit | pass | [summary](2026-12-23_w10-14-tuning-plan-03.md)

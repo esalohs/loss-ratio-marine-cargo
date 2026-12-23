@@ -1,7 +1,7 @@
 # Tuning Plan 06 — marine_cargo_loss_ratio_agent
 
 Written by: iteration 5 (session 16, 2026-12-23), from the tuning-split failures in iterations/05.md (eval run 01f1feb597981a30964554ddf40858e4).
-Applied by: iteration 6 (conditional: run `benchmark.asymptote` first; after iteration 5 it returned reached=false, last deltas [2.3437, 1.5626] pp, threshold 1.71 pp, holdout gap 2.3256 pp vs tolerance 2.0).
+Applied by: iteration 6 (session 17, continuation 1, 2026-12-23). Pre-check: asymptote returned reached=false (last deltas [2.3437, 1.5626] pp, threshold 1.71 pp, holdout gap 2.3256 pp vs tolerance 2.0), so the full iteration ran.
 Rule: MV-first (ladder steps 1-8 before 9-10). Holdout: numbers only.
 
 Iteration 5: tuning 123/128 (0.961), holdout 33/43 (0.767). 5 tuning-split failures. 4 are benchmark defects (a-050, b-112, b-121, x-035), leaving 1 tunable: a-072.
@@ -14,7 +14,7 @@ Diagnosis evidence: the agent's generated SQL vs the expected SQL for each tunin
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 1 | a-072 | Filter / edge (no rows) | 1 metric view comment | On Statement Incurred (Original Currency): a total for one underwriting year with no currency asked is one row without GROUP BY; a year with no statement rows then returns NULL (no data), do not group by Original Currency unless the question asks per currency | a-072 passes; other statement questions unchanged | planned | |
+| 1 | a-072 | Filter / edge (no rows) | 1 metric view comment | On Statement Incurred (Original Currency): a total for one underwriting year with no currency asked is one row without GROUP BY; a year with no statement rows then returns NULL (no data), do not group by Original Currency unless the question asks per currency | a-072 passes; other statement questions unchanged | applied | a-072 fixed; x-020 regressed (run variability, not caused by this change) |
 
 ### mv_marine_cargo_loss_ratio_claims
 

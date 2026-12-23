@@ -43,7 +43,7 @@ dimensions:
 measures:
   - name: Statement Incurred (Original Currency)
     expr: SUM(source.incurred)
-    comment: "Incurred claims (paid plus outstanding) in original currency, on the client statement basis. Only meaningful when grouped by Original Currency"
+    comment: "Incurred claims (paid plus outstanding) in original currency, on the client statement basis. Group by Original Currency when the question asks per currency. A total for one underwriting year with no currency asked is one row without GROUP BY; a year with no statement rows then returns NULL (no data): do not group by Original Currency unless the question asks per currency"
     synonyms:
       - client statement incurred
       - incurred claims

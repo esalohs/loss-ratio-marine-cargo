@@ -158,5 +158,30 @@
       "correct": 123,
       "n": 128
     }
+  },
+  {
+    "iteration": 6,
+    "label": "tuning_plan_06",
+    "eval_run_id": "01f1fec486ce152d991904f866c596ba",
+    "started_at": "2026-12-23T11:32:25.256968+00:00",
+    "tuning": {
+      "n": 128,
+      "correct": 123,
+      "accuracy": 0.9609375
+    },
+    "holdout": {
+      "n": 43,
+      "correct": 33,
+      "accuracy": 0.7674418604651163
+    },
+    "changes": [
+      {
+        "action": "1",
+        "files": [
+          "mv_marine_cargo_loss_ratio_client_statement.yml"
+        ],
+        "type": "metric_view_comment"
+      }
+    ]
   }
 ]
