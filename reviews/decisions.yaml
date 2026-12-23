@@ -359,3 +359,156 @@ decisions:
   - claim_loss_by_client_year_currency
   - docs/reconciliation/results.md
   status: current
+- id: benchmark_a_050
+  question: Fix the expected answer of benchmark question a-050 (claims with cargo, expenses and general average sections)?
+  answer: fix
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  status: requested
+  change:
+    kind: benchmark
+    description: Rewrite the a-050 expected SQL to count distinct claims that have all three sections (or reword the question to ask for a count per section), then regrade.
+    targets:
+    - docs/tuning/benchmark/group_a.yml
+    - a-050
+- id: benchmark_b_112
+  question: Fix the expected answer of benchmark question b-112 (top ten clients by premium with gross loss ratio)?
+  answer: fix
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  status: requested
+  change:
+    kind: benchmark
+    description: Change the b-112 expected SQL to return Client ID with Client Name, as x-009 does, then regrade.
+    targets:
+    - docs/tuning/benchmark/group_b.yml
+    - b-112
+- id: benchmark_b_121
+  question: Fix the expected answer of benchmark question b-121 (valuation date of the policy loss figures)?
+  answer: fix
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  status: requested
+  change:
+    kind: benchmark
+    description: Remove Policy Count from the b-121 expected SQL so it returns the valuation date only, then regrade.
+    targets:
+    - docs/tuning/benchmark/group_b.yml
+    - b-121
+- id: benchmark_x_035
+  question: Fix benchmark question x-035 (client statement keys off from the claims data by more than one unit)?
+  answer: fix
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  status: requested
+  change:
+    kind: benchmark
+    description: Rewrite x-035 so its expected result is not empty (for example ask for the number of keys off by more than one unit, expected 0), then regrade.
+    targets:
+    - docs/tuning/benchmark/cross_view.yml
+    - x-035
+- id: report_r3_t05_broker_offices
+  question: "The agent answered 0 instead of 3 to 'How many clients are broker offices?'. Fix, accept or investigate?"
+  answer: fix
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+  - docs/evaluation/report_simulation_results.md
+  status: requested
+  change:
+    kind: metric_view
+    description: Expose every client with the broker-office flag in a metric view (a client count measure over all clients, not only clients with policies) and say in the comment that the loss ratio views only hold clients with policies.
+    targets:
+    - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+    - Is Broker Office
+- id: report_r3_t06_clients_no_claims
+  question: "The agent answered 3 instead of 1 to 'How many clients have policies but no claims at all?'. Fix or accept?"
+  answer: fix
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+  - docs/evaluation/report_simulation_results.md
+  status: requested
+  change:
+    kind: metric_view
+    description: Say in the Has Claims comment that the flag is per policy, and add a client-level measure counting clients with no claims on any policy.
+    targets:
+    - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+    - Has Claims
+- id: report_r4_t02_fx_rates
+  question: The agent did not return the FX rates to USD for GBP and EUR claims. Fix or accept?
+  answer: fix
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
+  - docs/evaluation/report_simulation_results.md
+  status: requested
+  change:
+    kind: metric_view
+    description: Add the FX rate to USD used for the USD amounts as a dimension of the claims metric view, with a comment naming the rate type and rate date.
+    targets:
+    - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
+    - FX Rate to USD
+- id: publish_pages
+  question: Publish this project's glossary Pages after sign-off? Publishing also makes this project's decisions available to future builds as precedents.
+  answer: 'yes'
+  rationale: The Pages are drafts on development data; publish once the owners have reviewed their wording, which also releases this project's decisions to future builds.
+  depends_on:
+  - The glossary wording has been reviewed by the business owners
+  scope: project
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/pages/pages_results.md
+  status: current
