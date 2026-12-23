@@ -2,6 +2,8 @@
 
 One line per session summary, newest first: date, wave, session id, title, mode, status.
 
+* 2026-12-23 | wave d7 | 26 | Reconcile against controls; Gate 2 review package | edit | pass | [summary](2026-12-23_wd7-26-reconciliation.md)
+* 2026-12-23 | wave d7 | 28 | Profile the published tables for the semantic layer | edit | pass | [summary](2026-12-23_wd7-28-profile-published.md)
 * 2026-12-23 | wave d6 | 25 | Deploy and run the pipeline, fix until stable | converge | pass | [summary](2026-12-23_wd6-25-pipeline-converge.md)
 * 2026-12-23 | wave d5 | 24 | Author the transform and published pipeline | edit | pass | [summary](2026-12-23_wd5-24-pipeline-authoring.md)
 * 2026-12-23 | wave d4 | G1 | Record Gate 1 answers | edit | pass | [summary](2026-12-23_wd4-G1-record-gate1.md)

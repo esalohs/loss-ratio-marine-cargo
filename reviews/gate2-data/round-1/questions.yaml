@@ -1,0 +1,33 @@
+version: 1
+gate: data
+round: 1
+build_run_id: '221044510330591'
+created: "2026-12-23"
+readme: README.md
+questions:
+- id: control_client_incurred_claims
+  type: finding
+  question: Accept the reconciliation of the published tables to the client incurred claims control?
+  context: All 220 client x underwriting year x currency keys match exactly; nothing is missing on either side.
+  finding: 220/220 keys within tolerance on incurred, paid and outstanding (0 mismatched, 0 only in control, 0 only in published); totals incurred 24,668,994, paid 24,598,994, outstanding 70,000 on both sides.
+  evidence: README.md#control-reconciliation
+  affects:
+  - claim_loss_by_client_year_currency
+  - docs/reconciliation/results.md
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: No change to the pipeline.
+    fix:
+      kind: pipeline
+      description: Revisit the reconciliation rule for the client incurred claims control and rebuild the control-grain table.
+      targets:
+      - t_claim_financials
+      - claim_loss_by_client_year_currency
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null
