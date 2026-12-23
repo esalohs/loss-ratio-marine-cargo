@@ -16,63 +16,63 @@ questions:
   - value: crb_we_di_dev.transform.stg__eclipse_loss
     recommended: include
     reason: Movement grain; lineage and attributes (amounts come from the curated layers).
-    answer: null
+    answer: include
   - value: crb_we_di_dev.transform.int__eclipse_claims_rebuilt
     recommended: include
     reason: Claim x currency x interest; source of the general average split; ties to financial detail on 224/224 pairs.
-    answer: null
+    answer: include
   - value: crb_we_di_dev.transform.int__eclipse_participations_rebuilt
     recommended: exclude
     reason: Same grain as published financial detail without an interest split.
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.loss_claims
     recommended: include
     reason: 'Claim dimension: policy, client, dates, status.'
-    answer: null
+    answer: include
   - value: crb_we_di_dev.published.loss_claims_financial_detail
     recommended: include
     reason: Incurred, paid, outstanding per participation; reproduces the control 220/220.
-    answer: null
+    answer: include
   - value: crb_we_di_dev.published.claim_policy
     recommended: include
     reason: Bridge from claim to policy.
-    answer: null
+    answer: include
   - value: crb_we_di_dev.raw.pas_policy
     recommended: include
     reason: Only source of premium and inception date.
-    answer: null
+    answer: include
   - value: crb_we_di_dev.raw.fx_rates
     recommended: include
     reason: USD conversion rates.
-    answer: null
+    answer: include
   - value: crb_we_di_dev.raw.client_party
     recommended: include
     reason: Client dimension.
-    answer: null
+    answer: include
   - value: crb_we_di_dev.raw.eclipse_loss
     recommended: exclude
     reason: Duplicate of staging; 82 extra rows of 4 claims not in the claim tables.
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.claims_stats_policy_summary
     recommended: exclude
     reason: Report output; cross-check only.
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.claims_stats_claim_lines
     recommended: exclude
     reason: Report output; cannot support general average tracking.
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.contract_check_results
     recommended: exclude
     reason: Source pipeline check log.
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.test_results
     recommended: exclude
     reason: Source pipeline test log.
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.report_parse_results
     recommended: exclude
     reason: Parsed-report test artefacts.
-    answer: null
+    answer: exclude
   changes:
     exclude:
       kind: pipeline
@@ -95,7 +95,7 @@ questions:
   - The client statement of incurred claims is the reference for claim amounts
   - Claim movement history contains reversals that cancel out
   scope: line_of_business
-  answer: null
+  answer: curated_financial_detail
   changes:
     curated_financial_detail:
       kind: none
@@ -121,7 +121,7 @@ questions:
   depends_on:
   - General average is recorded as its own section within a cargo claim
   scope: line_of_business
-  answer: null
+  answer: interest_section_of_claim
   changes:
     interest_section_of_claim:
       kind: none
@@ -154,7 +154,7 @@ questions:
   - Policies are annual
   - The client statement reports by year of policy inception
   scope: line_of_business
-  answer: null
+  answer: policy_inception_year
   changes:
     policy_inception_year:
       kind: none
@@ -181,7 +181,7 @@ questions:
   - The client statement is issued per local client
   - Some clients belong to a wider client group
   scope: line_of_business
-  answer: null
+  answer: local_party
   changes:
     local_party:
       kind: none
@@ -210,7 +210,7 @@ questions:
   - Only written premium is recorded
   - Policies are annual
   scope: general
-  answer: null
+  answer: change
   changes:
     carry_over:
       kind: pipeline
@@ -224,7 +224,7 @@ questions:
     not_applicable:
       kind: none
       description: No change to the design.
-  note: null
+  note: Written gross premium is the denominator until earned premium is available (see earned_premium_source).
 - id: premium_client_attribution
   type: choice
   question: How should premium be attributed to clients?
@@ -240,7 +240,7 @@ questions:
   depends_on:
   - Each policy covers one client
   scope: line_of_business
-  answer: null
+  answer: claim_client_then_insured_name
   changes:
     claim_client_then_insured_name:
       kind: none
@@ -267,7 +267,7 @@ questions:
   - Claims are recorded in more than one currency
   - Owners want original currency amounts as well as USD
   scope: general
-  answer: null
+  answer: change
   changes:
     carry_over:
       kind: pipeline
@@ -281,7 +281,7 @@ questions:
     not_applicable:
       kind: none
       description: No change to the design.
-  note: null
+  note: Keep original currency and add USD; rate type and date are set by fx_rate_type and fx_rate_date.
 - id: fx_rate_type
   type: choice
   question: Which rate type converts claim amounts to USD?
@@ -299,7 +299,7 @@ questions:
   depends_on:
   - The claims system publishes its own conversion rate
   scope: line_of_business
-  answer: null
+  answer: eclipse
   changes:
     eclipse:
       kind: none
@@ -335,7 +335,7 @@ questions:
   depends_on:
   - Amounts are reported as balances at a valuation date
   scope: line_of_business
-  answer: null
+  answer: valuation_date_as_of
   changes:
     valuation_date_as_of:
       kind: none
@@ -368,7 +368,7 @@ questions:
   - Premium is charged in one currency
   - Claims are paid in several currencies
   scope: line_of_business
-  answer: null
+  answer: usd_ratio_with_original_amounts
   changes:
     usd_ratio_with_original_amounts:
       kind: none
@@ -398,7 +398,7 @@ questions:
   depends_on:
   - Recoveries are recorded against claims
   scope: line_of_business
-  answer: null
+  answer: gross_minus_recoveries
   changes:
     gross_minus_recoveries:
       kind: none
@@ -424,7 +424,7 @@ questions:
   depends_on:
   - The client statement does not include these claims
   scope: project
-  answer: null
+  answer: follow_curated_layers
   changes:
     follow_curated_layers:
       kind: none
@@ -444,8 +444,9 @@ questions:
   - docs/design/pipeline_design.md
   owner: Build owner / marine cargo claims team
   request: Provide a source with conveyance per policy or claim, or agree to proceed without the conveyance breakdown.
-  answer: null
+  answer: proceed_without
   location: null
+  note: No conveyance source for this build; leave the conveyance breakdown out and record it as a known gap.
   changes:
     provided:
       kind: pipeline
@@ -464,8 +465,9 @@ questions:
   - docs/design/pipeline_design.md
   owner: Build owner / underwriting finance
   request: Provide earned premium per policy and period, or confirm written premium is the denominator.
-  answer: null
+  answer: not_available
   location: null
+  note: Confirmed - written gross premium is the loss ratio denominator.
   changes:
     provided:
       kind: pipeline
@@ -482,7 +484,7 @@ questions:
   affects:
   - docs/design/pipeline_design.md
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     fix:
       kind: pipeline
@@ -500,7 +502,7 @@ questions:
   affects:
   - docs/design/pipeline_design.md
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -519,7 +521,7 @@ questions:
   affects:
   - docs/design/pipeline_design.md
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -538,7 +540,7 @@ questions:
   affects:
   - docs/design/pipeline_design.md
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -559,7 +561,7 @@ questions:
   - value: seed_cargo_demo/ibnr_excluded
     recommended: include
     reason: 'Condition holds: the sources hold no IBNR amounts; loss ratio uses reported claims only.'
-    answer: null
+    answer: include
   changes:
     exclude:
       kind: pipeline
@@ -576,11 +578,11 @@ questions:
   - value: seed_cargo_demo/net_of_reinsurance
     recommended: include
     reason: 'Condition does not hold: no reinsurance amounts are recorded; the request''s net is net of recoveries, asked separately.'
-    answer: null
+    answer: include
   - value: seed_hull_demo/claim_count_basis
     recommended: include
     reason: 'Condition does not hold: catastrophe event identifiers are always empty, so claims cannot be counted per event.'
-    answer: null
+    answer: include
   changes:
     exclude:
       kind: pipeline
@@ -588,7 +590,7 @@ questions:
       targets:
       - docs/design/pipeline_design.md
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-22"
+  comment: Test build. Recommended answers taken; conveyance left out and written premium used as the denominator.
