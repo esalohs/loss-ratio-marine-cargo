@@ -68,7 +68,23 @@ WHERE size(_failed_expectations) > 0;
 
 -- ties_to_financials: per claim x currency, the interest rows sum to the
 -- curated balances within 1.0 (warn). It compares two datasets, so it sits on
--- a private check view with one row per claim x currency.
+-- a private check view with one row per claim x currency. The two totals are
+-- temporary views because a pipeline dataset read through IDENTIFIER()
+-- resolves only in a top-level FROM, not inside a CTE.
+CREATE TEMPORARY VIEW t_claim_interest_ties_interest
+COMMENT "t_claim_interest paid and outstanding per claim x currency."
+AS
+SELECT claim_id, currency_code, sum(paid) AS interest_paid, sum(outstanding) AS interest_outstanding
+FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim_interest')
+GROUP BY claim_id, currency_code;
+
+CREATE TEMPORARY VIEW t_claim_interest_ties_financials
+COMMENT "t_claim_financials paid and outstanding per claim x currency."
+AS
+SELECT claim_id, currency_code, sum(paid_total) AS financials_paid, sum(outstanding_total) AS financials_outstanding
+FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim_financials')
+GROUP BY claim_id, currency_code;
+
 CREATE OR REFRESH PRIVATE MATERIALIZED VIEW t_claim_interest_ties_check (
   CONSTRAINT ties_to_financials EXPECT (
     abs(coalesce(interest_paid, 0) - coalesce(financials_paid, 0)) <= 1.0
@@ -77,16 +93,6 @@ CREATE OR REFRESH PRIVATE MATERIALIZED VIEW t_claim_interest_ties_check (
 )
 COMMENT "Check: t_claim_interest totals per claim x currency against t_claim_financials."
 AS
-WITH i AS (
-  SELECT claim_id, currency_code, sum(paid) AS interest_paid, sum(outstanding) AS interest_outstanding
-  FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim_interest')
-  GROUP BY ALL
-),
-f AS (
-  SELECT claim_id, currency_code, sum(paid_total) AS financials_paid, sum(outstanding_total) AS financials_outstanding
-  FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim_financials')
-  GROUP BY ALL
-)
 SELECT
   coalesce(i.claim_id, f.claim_id) AS claim_id,
   coalesce(i.currency_code, f.currency_code) AS currency_code,
@@ -94,6 +100,6 @@ SELECT
   f.financials_paid,
   i.interest_outstanding,
   f.financials_outstanding
-FROM i
-FULL OUTER JOIN f
+FROM t_claim_interest_ties_interest AS i
+FULL OUTER JOIN t_claim_interest_ties_financials AS f
   ON i.claim_id = f.claim_id AND i.currency_code = f.currency_code;

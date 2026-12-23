@@ -10,11 +10,13 @@
 -- claim_client_then_insured_name (t_policy.client_party_id);
 -- original_currency_loss_ratio = usd_ratio_with_original_amounts.
 
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:catalog || '.' || :published_schema || '.policy_loss_ratio')
-COMMENT "Per policy: written gross premium and incurred gross / net, paid, general average and non general average claim losses in USD, and the claim count. Ratios are computed at query time. Grain: policy_id."
+-- Claim losses per policy. A pipeline dataset read through IDENTIFIER()
+-- resolves only in a top-level FROM, not inside a CTE, so this is a temporary
+-- view.
+CREATE TEMPORARY VIEW policy_loss_ratio_claims
+COMMENT "claim_loss summed to policy_id: USD losses in total, without and with general average only, and the distinct claim count."
 AS
-WITH claims AS (
-  SELECT
+SELECT
     policy_id,
     sum(incurred_gross_usd) AS incurred_gross_usd,
     sum(incurred_net_usd) AS incurred_net_usd,
@@ -27,8 +29,11 @@ WITH claims AS (
     sum(CASE WHEN is_general_average THEN paid_usd ELSE 0 END) AS paid_ga_usd,
     count(DISTINCT claim_id) AS claim_count
   FROM IDENTIFIER(:catalog || '.' || :published_schema || '.claim_loss')
-  GROUP BY ALL
-)
+  GROUP BY policy_id;
+
+CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:catalog || '.' || :published_schema || '.policy_loss_ratio')
+COMMENT "Per policy: written gross premium and incurred gross / net, paid, general average and non general average claim losses in USD, and the claim count. Ratios are computed at query time. Grain: policy_id."
+AS
 SELECT
   p.policy_id,
   p.policy_number,
@@ -52,7 +57,7 @@ SELECT
   fx.fx_rate_date,
   CAST(:valuation_date AS DATE) AS valuation_date
 FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_policy') AS p
-LEFT JOIN claims AS c
+LEFT JOIN policy_loss_ratio_claims AS c
   ON p.policy_id = c.policy_id
 LEFT JOIN fx_rate_as_of AS fx
   ON p.currency_code = fx.currency_code;

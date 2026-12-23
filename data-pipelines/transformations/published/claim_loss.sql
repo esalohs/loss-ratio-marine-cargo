@@ -17,23 +17,28 @@
 -- * precedent seed_cargo_demo/ibnr_excluded: incurred is reported only (paid +
 --   outstanding); no IBNR is added.
 
-CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:catalog || '.' || :published_schema || '.claim_loss')
-COMMENT "Claim losses by interest section: paid, outstanding, incurred gross, recoveries and incurred net in original currency and in USD (ECLIPSE rate as of the valuation date). Grain: claim_id x currency_code x interest."
+-- A pipeline dataset read through IDENTIFIER() resolves only in a top-level
+-- FROM, not inside a CTE, so each read below is a temporary view.
+CREATE TEMPORARY VIEW claim_loss_recoveries
+COMMENT "t_claim_financials recovered_total per claim x currency."
 AS
-WITH recoveries AS (
-  SELECT claim_id, currency_code, sum(recovered_total) AS recovered
-  FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim_financials')
-  GROUP BY ALL
-),
-interest AS (
-  SELECT
-    *,
-    sum(incurred) OVER (PARTITION BY claim_id, currency_code) AS claim_currency_incurred,
-    count(*) OVER (PARTITION BY claim_id, currency_code) AS claim_currency_rows
-  FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim_interest')
-),
-base AS (
-  SELECT
+SELECT claim_id, currency_code, sum(recovered_total) AS recovered
+FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim_financials')
+GROUP BY claim_id, currency_code;
+
+CREATE TEMPORARY VIEW claim_loss_interest
+COMMENT "t_claim_interest rows with the claim x currency incurred total and row count (for spreading recoveries)."
+AS
+SELECT
+  *,
+  sum(incurred) OVER (PARTITION BY claim_id, currency_code) AS claim_currency_incurred,
+  count(*) OVER (PARTITION BY claim_id, currency_code) AS claim_currency_rows
+FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim_interest');
+
+CREATE TEMPORARY VIEW claim_loss_base
+COMMENT "Interest rows with claim attributes and spread recoveries, in original currency."
+AS
+SELECT
     i.claim_id,
     i.currency_code,
     i.interest,
@@ -54,12 +59,15 @@ base AS (
         END
       AS DECIMAL(19, 4)
     ) AS recoveries
-  FROM interest AS i
-  INNER JOIN IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim') AS tc
+  FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim') AS tc
+  INNER JOIN claim_loss_interest AS i
     ON i.claim_id = tc.claim_id
-  LEFT JOIN recoveries AS r
-    ON i.claim_id = r.claim_id AND i.currency_code = r.currency_code
-)
+  LEFT JOIN claim_loss_recoveries AS r
+    ON i.claim_id = r.claim_id AND i.currency_code = r.currency_code;
+
+CREATE OR REFRESH MATERIALIZED VIEW IDENTIFIER(:catalog || '.' || :published_schema || '.claim_loss')
+COMMENT "Claim losses by interest section: paid, outstanding, incurred gross, recoveries and incurred net in original currency and in USD (ECLIPSE rate as of the valuation date). Grain: claim_id x currency_code x interest."
+AS
 SELECT
   b.claim_id,
   b.currency_code,
@@ -84,6 +92,6 @@ SELECT
   fx.fx_rate_date,
   fx.fx_rate_to_usd,
   CAST(:valuation_date AS DATE) AS valuation_date
-FROM base AS b
+FROM claim_loss_base AS b
 LEFT JOIN fx_rate_as_of AS fx
   ON b.currency_code = fx.currency_code;

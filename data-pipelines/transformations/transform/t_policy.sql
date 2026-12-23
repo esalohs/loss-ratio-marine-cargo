@@ -8,18 +8,23 @@
 -- the single client of the policy's claims, else the one non-broker party
 -- whose party_name equals pas_policy.insured_name.
 
+-- Clients of each policy's claims. A pipeline dataset read through
+-- IDENTIFIER() resolves only in a top-level FROM, not inside a CTE, so this
+-- read is its own temporary view.
+CREATE TEMPORARY VIEW t_policy_claim_client
+COMMENT "Per policy in t_claim: the smallest client party id and the number of distinct client parties of its claims."
+AS
+SELECT
+  policy_id,
+  min(client_party_id) AS client_party_id,
+  count(DISTINCT client_party_id) AS client_count
+FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim')
+GROUP BY policy_id;
+
 CREATE TEMPORARY VIEW t_policy_candidates
 COMMENT "pas_policy rows with their attributed client party, before the t_policy drop expectations."
 AS
-WITH claim_client AS (
-  SELECT
-    policy_id,
-    min(client_party_id) AS client_party_id,
-    count(DISTINCT client_party_id) AS client_count
-  FROM IDENTIFIER(:catalog || '.' || :transform_schema || '.t_claim')
-  GROUP BY ALL
-),
-name_client AS (
+WITH name_client AS (
   SELECT
     party_name,
     min(party_id) AS party_id,
@@ -47,7 +52,7 @@ SELECT
     WHEN nc.party_count = 1 THEN 'insured_name'
   END AS client_attribution
 FROM IDENTIFIER(:source_catalog || '.raw.pas_policy') AS pp
-LEFT JOIN claim_client AS cc
+LEFT JOIN t_policy_claim_client AS cc
   ON CAST(pp.policy_id AS BIGINT) = cc.policy_id
 LEFT JOIN name_client AS nc
   ON trim(pp.insured_name) = trim(nc.party_name);
