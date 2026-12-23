@@ -18,7 +18,7 @@ questions:
   affects:
   - docs/tuning/benchmark/group_a.yml
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -40,7 +40,7 @@ questions:
   affects:
   - docs/tuning/benchmark/group_b.yml
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -62,7 +62,7 @@ questions:
   affects:
   - docs/tuning/benchmark/group_b.yml
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -84,7 +84,7 @@ questions:
   affects:
   - docs/tuning/benchmark/cross_view.yml
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -107,7 +107,7 @@ questions:
   affects:
   - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -130,7 +130,7 @@ questions:
   affects:
   - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -158,7 +158,7 @@ questions:
   affects:
   - docs/tuning/benchmark/group_a.yml
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -183,7 +183,7 @@ questions:
   affects:
   - ontology-metric-views/metric_views/marine_cargo_loss_ratio/
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -211,7 +211,7 @@ questions:
   evidence: README.md#overall-assessment
   affects: []
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -232,7 +232,7 @@ questions:
   scope: project
   answer: null
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-23"
+  comment: Approving
