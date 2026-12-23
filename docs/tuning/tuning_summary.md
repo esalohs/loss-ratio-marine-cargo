@@ -2,7 +2,7 @@
 
 ## Result
 
-Stop rule: exhausted after MAX_FIX_ITERATIONS (6). Reason from `benchmark.asymptote`: holdout accuracy is 2.33 pp below its best (tolerance 2.0); 6 tuning plans applied without reaching the asymptote. The last two tuning-split deltas were [1.5626, 0.0] pp, both below the threshold of 1.71 pp, so tuning accuracy has plateaued — the asymptote is blocked solely by the holdout gap. The owner must write `docs/tuning/owner_acceptance.md` to record whether to accept the curve or to append iterations.
+Stop rule: exhausted after MAX_FIX_ITERATIONS (6). Reason from `benchmark.asymptote`: holdout accuracy is 2.33 pp below its best (tolerance 2.0); 6 tuning plans applied without reaching the asymptote. The last two tuning-split deltas were [1.5626, 0.0] pp, both below the threshold of 1.71 pp, so tuning accuracy has plateaued — the asymptote is blocked solely by the holdout gap. Owner decision: the owner accepted the curve on 2026-12-23 in `docs/tuning/owner_acceptance.md` (commit b30d99c, accepting exactly the `benchmark.asymptote` output above over the 7 history entries); no further iterations are appended. Re-checked in build run 773534597223331: the `asymptote` output is unchanged.
 
 ## Accuracy curve
 
