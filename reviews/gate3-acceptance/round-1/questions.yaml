@@ -14,7 +14,7 @@ questions:
   affects:
   - docs/tuning/benchmark/group_a.yml
   recommended: fix
-  answer: null
+  answer: fix
   changes:
     fix:
       kind: benchmark
@@ -34,7 +34,7 @@ questions:
   affects:
   - docs/tuning/benchmark/group_b.yml
   recommended: fix
-  answer: null
+  answer: fix
   changes:
     fix:
       kind: benchmark
@@ -54,7 +54,7 @@ questions:
   affects:
   - docs/tuning/benchmark/group_b.yml
   recommended: fix
-  answer: null
+  answer: fix
   changes:
     fix:
       kind: benchmark
@@ -74,7 +74,7 @@ questions:
   affects:
   - docs/tuning/benchmark/cross_view.yml
   recommended: fix
-  answer: null
+  answer: fix
   changes:
     fix:
       kind: benchmark
@@ -95,7 +95,7 @@ questions:
   - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
   - docs/evaluation/report_simulation_results.md
   recommended: investigate
-  answer: null
+  answer: fix
   changes:
     fix:
       kind: metric_view
@@ -116,7 +116,7 @@ questions:
   - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
   - docs/evaluation/report_simulation_results.md
   recommended: fix
-  answer: null
+  answer: fix
   changes:
     fix:
       kind: metric_view
@@ -137,7 +137,7 @@ questions:
   - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
   - docs/evaluation/report_simulation_results.md
   recommended: fix
-  answer: null
+  answer: fix
   changes:
     fix:
       kind: metric_view
@@ -164,7 +164,7 @@ questions:
   depends_on:
   - The glossary wording has been reviewed by the business owners
   scope: project
-  answer: null
+  answer: 'yes'
   changes:
     'yes':
       kind: none
@@ -188,7 +188,7 @@ questions:
   scope: project
   answer: null
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-23"
+  comment: "Approving with fixes"
