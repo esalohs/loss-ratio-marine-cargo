@@ -1,0 +1,347 @@
+# Decision ledger (reviews/decisions.yaml). Written by the build from completed review rounds; append only.
+version: 1
+decisions:
+- id: source_table_scope
+  question: Which source tables should the pipeline read?
+  answer:
+  - crb_we_di_dev.transform.stg__eclipse_loss
+  - crb_we_di_dev.transform.int__eclipse_claims_rebuilt
+  - crb_we_di_dev.published.loss_claims
+  - crb_we_di_dev.published.loss_claims_financial_detail
+  - crb_we_di_dev.published.claim_policy
+  - crb_we_di_dev.raw.pas_policy
+  - crb_we_di_dev.raw.fx_rates
+  - crb_we_di_dev.raw.client_party
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: claim_amount_source
+  question: Which layer should claim amounts (incurred, paid, outstanding) come from?
+  answer: curated_financial_detail
+  rationale: The curated claim financials reproduce the authoritative client statement on every key; the movement history nets reversals and does not.
+  depends_on:
+  - The client statement of incurred claims is the reference for claim amounts
+  - Claim movement history contains reversals that cancel out
+  scope: line_of_business
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: general_average_split
+  question: How should general average claims be tracked separately?
+  answer: interest_section_of_claim
+  rationale: General average is a section of a cargo claim, so splitting by section keeps cargo and general average amounts apart without double counting.
+  depends_on:
+  - General average is recorded as its own section within a cargo claim
+  scope: line_of_business
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: underwriting_year_definition
+  question: Which date defines the underwriting year?
+  answer: policy_inception_year
+  rationale: Underwriting year attaches losses to the year the risk was written; the client statement groups on the inception year.
+  depends_on:
+  - Policies are annual
+  - The client statement reports by year of policy inception
+  scope: line_of_business
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: client_grain
+  question: Which client identifier should the client breakdown use?
+  answer: local_party
+  rationale: The client statement lists the local client; grouping to the global parent would merge clients the statement keeps apart.
+  depends_on:
+  - The client statement is issued per local client
+  - Some clients belong to a wider client group
+  scope: line_of_business
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: precedent_seed_cargo_demo_earned_premium_denominator
+  question: seed_cargo_demo used earned premium as the loss ratio denominator. Use it here?
+  answer: change
+  note: Written gross premium is the denominator until earned premium is available (see earned_premium_source).
+  rationale: Written gross premium is the denominator until earned premium is available (see earned_premium_source).
+  depends_on:
+  - Only written premium is recorded
+  - Policies are annual
+  scope: general
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: premium_client_attribution
+  question: How should premium be attributed to clients?
+  answer: claim_client_then_insured_name
+  rationale: The claim client agrees with the insured on every policy with claims, and the insured name covers the policies without claims.
+  depends_on:
+  - Each policy covers one client
+  scope: line_of_business
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: precedent_seed_cargo_demo_currency_conversion
+  question: seed_cargo_demo converted to USD at month-end rates. Use it here?
+  answer: change
+  note: Keep original currency and add USD; rate type and date are set by fx_rate_type and fx_rate_date.
+  rationale: Keep original currency and add USD; rate type and date are set by fx_rate_type and fx_rate_date.
+  depends_on:
+  - Claims are recorded in more than one currency
+  - Owners want original currency amounts as well as USD
+  scope: general
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: fx_rate_type
+  question: Which rate type converts claim amounts to USD?
+  answer: eclipse
+  rationale: The existing claims report uses the claims system rate, so USD figures stay comparable.
+  depends_on:
+  - The claims system publishes its own conversion rate
+  scope: line_of_business
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: fx_rate_date
+  question: At which date are claim amounts converted to USD?
+  answer: valuation_date_as_of
+  rationale: Outstanding and incurred are balances at the valuation date, so one rate at that date gives a consistent snapshot.
+  depends_on:
+  - Amounts are reported as balances at a valuation date
+  scope: line_of_business
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: original_currency_loss_ratio
+  question: How is the loss ratio expressed in original currency when premium is in USD only?
+  answer: usd_ratio_with_original_amounts
+  rationale: A ratio needs premium and losses in one currency; showing loss amounts in original currency next to a USD ratio avoids inventing premium splits.
+  depends_on:
+  - Premium is charged in one currency
+  - Claims are paid in several currencies
+  scope: line_of_business
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: net_of_recoveries
+  question: How is net of recoveries computed?
+  answer: gross_minus_recoveries
+  rationale: Net of recoveries subtracts salvage and subrogation from gross; keeping the column ready means future recoveries flow through.
+  depends_on:
+  - Recoveries are recorded against claims
+  scope: line_of_business
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: staging_claim_filter
+  question: Should the 4 claims present only in raw claim movements be included?
+  answer: follow_curated_layers
+  rationale: The curated layers and the client statement agree without these claims.
+  depends_on:
+  - The client statement does not include these claims
+  scope: project
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: conveyance_source
+  question: Where is the conveyance (vessel, air, road, rail) of each shipment recorded?
+  answer: proceed_without
+  note: No conveyance source for this build; leave the conveyance breakdown out and record it as a known gap.
+  rationale: No conveyance source for this build; leave the conveyance breakdown out and record it as a known gap.
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: earned_premium_source
+  question: Is earned premium (or an earning pattern) available?
+  answer: not_available
+  note: Confirmed - written gross premium is the loss ratio denominator.
+  rationale: Confirmed - written gross premium is the loss ratio denominator.
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: control_client_incurred_claims
+  question: Accept the reconciliation of the client incurred claims control?
+  answer: accept
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: join_failed_loss_claims_to_client_party_global
+  question: Accept that the design does not use join loss_claims_to_client_party_global?
+  answer: accept
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: join_failed_stg_to_client_party_global
+  question: Accept that the design does not use join stg_to_client_party_global?
+  answer: accept
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: join_failed_stg_to_client_party
+  question: Accept that the design does not use join stg_to_client_party?
+  answer: accept
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: precedents_carry_over
+  question: Carry over these precedent decisions unchanged?
+  answer:
+  - seed_cargo_demo/ibnr_excluded
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
+- id: precedents_not_applicable
+  question: Confirm these precedent decisions do not apply (include = agree it does not apply)?
+  answer:
+  - seed_cargo_demo/net_of_reinsurance
+  - seed_hull_demo/claim_count_basis
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - docs/design/pipeline_design.md
+  status: current
