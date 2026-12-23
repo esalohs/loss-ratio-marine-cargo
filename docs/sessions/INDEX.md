@@ -2,6 +2,8 @@
 
 One line per session summary, newest first: date, wave, session id, title, mode, status.
 
+* 2026-12-23 | wave 4 | 08 | Genie Agent Curation | edit | pass | [summary](2026-12-23_w4-08-agent-curation.md)
+* 2026-12-23 | wave 4 | 07 | UC Pages Registration | edit | pass | [summary](2026-12-23_w4-07-uc-pages.md)
 * 2026-12-23 | wave 3 | 06 | Metric View Registration & Smoke Tests | edit | pass | [summary](2026-12-23_w3-06-metric-view-registration.md)
 * 2026-12-23 | wave 2 | 05 | Metric View YAML Synthesis | edit | pass | [summary](2026-12-23_w2-05-metric-view-synthesis.md)
 * 2026-12-23 | wave d8 | G2 | Record Gate 2 answers | edit | pass | [summary](2026-12-23_wd8-G2-record-gate2-approved.md)

@@ -1,0 +1,126 @@
+{
+  "config": {
+    "sample_questions": [
+      {
+        "id": "42a42eae470759d090f48853c8314ae4",
+        "question": [
+          "What is the gross loss ratio excluding general average compared with the general average loss ratio by underwriting year?"
+        ]
+      },
+      {
+        "id": "55859a78cecc512388b1655024bb051c",
+        "question": [
+          "What are the statement incurred, paid and outstanding amounts by client and currency for underwriting year 2023?"
+        ]
+      },
+      {
+        "id": "6769750e75a25e7a913744a2161b1ddc",
+        "question": [
+          "How did the gross loss ratio change from each underwriting year to the next?"
+        ]
+      },
+      {
+        "id": "840abe20333252e7946667d1a43d6001",
+        "question": [
+          "What is the gross incurred loss in USD by client for underwriting year 2024?"
+        ]
+      },
+      {
+        "id": "87bf226be6b0560b93dbedac20999200",
+        "question": [
+          "How many open claims are there by underwriting year?"
+        ]
+      },
+      {
+        "id": "8bebd8ea15bb5f2183b85e2ef1806667",
+        "question": [
+          "What is the paid loss ratio and gross written premium for each client?"
+        ]
+      },
+      {
+        "id": "9145d5538db7566fb3f5af15bf702ed6",
+        "question": [
+          "Which 10 clients have the highest gross loss ratio?"
+        ]
+      },
+      {
+        "id": "9df9ea62826c547d8d6a16b8912c8105",
+        "question": [
+          "What is the average gross incurred per claim in USD by interest section?"
+        ]
+      },
+      {
+        "id": "e5d78522a2205fb8a54600116e6dfded",
+        "question": [
+          "What is the general average incurred and paid in USD by underwriting year?"
+        ]
+      },
+      {
+        "id": "fdc7644c625653e4a53c10dd681a7604",
+        "question": [
+          "What is the gross loss ratio by underwriting year?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims"
+      },
+      {
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_client_statement"
+      },
+      {
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_loss_ratio"
+      }
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [
+      {
+        "id": "77a741c4f25354018672facc20c796d8",
+        "question": [
+          "How did the gross loss ratio change from each underwriting year to the next?"
+        ],
+        "sql": [
+          "WITH by_year AS (",
+          "  SELECT `Underwriting Year` AS underwriting_year,",
+          "    MEASURE(`Gross Loss Ratio`) AS gross_loss_ratio",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_loss_ratio",
+          "  GROUP BY `Underwriting Year`",
+          ")",
+          "SELECT underwriting_year, gross_loss_ratio,",
+          "  gross_loss_ratio - LAG(gross_loss_ratio) OVER (ORDER BY underwriting_year) AS change_vs_prior_year",
+          "FROM by_year",
+          "ORDER BY underwriting_year"
+        ]
+      },
+      {
+        "id": "d6b672848f0557f8b5056731c08b2af5",
+        "question": [
+          "Which 10 clients have the highest gross loss ratio?"
+        ],
+        "sql": [
+          "SELECT `Client Name`,",
+          "  MEASURE(`Gross Loss Ratio`) AS gross_loss_ratio,",
+          "  MEASURE(`Gross Written Premium (USD)`) AS gross_written_premium_usd",
+          "FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_loss_ratio",
+          "GROUP BY `Client Name`",
+          "ORDER BY gross_loss_ratio DESC",
+          "LIMIT 10"
+        ]
+      }
+    ],
+    "text_instructions": [
+      {
+        "content": [
+          "Earned premium and final adjusted premium are not available in this data: when a question asks for them or for an earned-premium loss ratio, answer with the written gross premium measures and say that written premium is used as a proxy.",
+          "Conveyance (vessel, voyage or storage location) is not available in this data: when a question asks to group or filter by conveyance, say so instead of substituting another dimension."
+        ],
+        "id": "c086c407da44535193c7a6669c831f49"
+      }
+    ]
+  },
+  "version": 2
+}
