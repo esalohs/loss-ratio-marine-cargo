@@ -132,5 +132,31 @@
       "correct": 121,
       "n": 128
     }
+  },
+  {
+    "changes": [
+      {
+        "action": "1-3",
+        "files": [
+          "mv_marine_cargo_loss_ratio_claims.yml",
+          "mv_marine_cargo_loss_ratio_policy_loss_ratio.yml"
+        ],
+        "type": "metric_view_comment"
+      }
+    ],
+    "eval_run_id": "01f1feb597981a30964554ddf40858e4",
+    "holdout": {
+      "accuracy": 0.7674418604651163,
+      "correct": 33,
+      "n": 43
+    },
+    "iteration": 5,
+    "label": "tuning_plan_05",
+    "started_at": "2026-12-23T09:45:30.437890+00:00",
+    "tuning": {
+      "accuracy": 0.9609375,
+      "correct": 123,
+      "n": 128
+    }
   }
 ]

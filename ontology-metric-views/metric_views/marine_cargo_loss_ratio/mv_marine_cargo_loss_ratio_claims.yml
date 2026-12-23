@@ -189,7 +189,7 @@ measures:
       currency_code: USD
   - name: Outstanding Loss (USD)
     expr: SUM(source.outstanding_usd)
-    comment: "Outstanding claim and fees (case reserve) in USD at the valuation-date rate. Next to another view's figures, a client or year with no claims has 0 case reserve: COALESCE to 0 after the LEFT JOIN. In a single-view query do not COALESCE: a year with no data returns NULL"
+    comment: "Outstanding claim and fees (case reserve) in USD at the valuation-date rate. Next to another view's figures, a client or year with no claims has 0 case reserve: COALESCE to 0 after the LEFT JOIN. In a single-view query do not COALESCE: a year with no data returns NULL. Per interest section of open claims (Claim Status = 'Open'; the values are exactly 'Open' and 'Closed') with the premium of the affected policies: return outstanding, the affected-policy premium (policy view CTE per Policy Number, LEFT JOIN on Policy Number) and COUNT(DISTINCT Policy Number) of the affected policies"
     synonyms:
       - outstanding USD
       - case reserve USD

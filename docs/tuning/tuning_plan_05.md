@@ -14,14 +14,14 @@ Diagnosis evidence: the agent's generated SQL vs the expected SQL for each tunin
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 1 | x-030 | Missing measure column (step 1 on the policy view had no effect in iteration 4) | 1 metric view comment | On Outstanding Loss (USD) (the measure the agent starts from): per interest section of open claims with the premium of the affected policies, return outstanding, the affected-policy premium (policy view CTE per Policy Number) and COUNT(DISTINCT Policy Number) of the affected policies; Claim Status values are exactly 'Open' and 'Closed' (use = 'Open') | policies column | planned | |
+| 1 | x-030 | Missing measure column (step 1 on the policy view had no effect in iteration 4) | 1 metric view comment | On Outstanding Loss (USD) (the measure the agent starts from): per interest section of open claims with the premium of the affected policies, return outstanding, the affected-policy premium (policy view CTE per Policy Number) and COUNT(DISTINCT Policy Number) of the affected policies; Claim Status values are exactly 'Open' and 'Closed' (use = 'Open') | policies column | applied | x-030 passes in iteration 5 (eval 01f1feb597981a30964554ddf40858e4) |
 
 ### mv_marine_cargo_loss_ratio_policy_loss_ratio
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 2 | x-020 | Missing measure column (regression in iteration 4) | 1 metric view comment | Shorten the Policy Count comment back to one rule up front: 'premium written for a year (so far), with or without claims, always also returns Policy Count'; keep the affected-policies sentence after it | x-020 passes again; x-030 unchanged | planned | |
-| 3 | b-127 | Ambiguity (view choice) | 1 metric view comment | On Net Incurred Loss (USD) (policy view): gross vs net incurred (recoveries) 'in each underwriting year' answers from this view, which lists every policy year including years without claims (0); add `recoveries` as a synonym of the gross minus net difference only if step 1 fails | b-127 passes | planned | |
+| 2 | x-020 | Missing measure column (regression in iteration 4) | 1 metric view comment | Shorten the Policy Count comment back to one rule up front: 'premium written for a year (so far), with or without claims, always also returns Policy Count'; keep the affected-policies sentence after it | x-020 passes again; x-030 unchanged | applied | x-020 passes again in iteration 5 |
+| 3 | b-127 | Ambiguity (view choice) | 1 metric view comment | On Net Incurred Loss (USD) (policy view): gross vs net incurred (recoveries) 'in each underwriting year' answers from this view, which lists every policy year including years without claims (0); add `recoveries` as a synonym of the gross minus net difference only if step 1 fails | b-127 passes | applied | b-127 passes in iteration 5 with step 1 only; the `recoveries` synonym was not needed and not added |
 
 ### Glossary / UC Pages
 

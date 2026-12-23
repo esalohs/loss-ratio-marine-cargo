@@ -88,7 +88,7 @@ dimensions:
 measures:
   - name: Policy Count
     expr: COUNT(1)
-    comment: "Number of policies. When the question refers to the policies behind the premium (premium 'on those policies', 'for policies matched ...', premium written for a year so far), return Policy Count next to the premium, also in cross-view answers (from the policy CTE). The premium of the policies affected by claims per interest section or other claims grouping also returns the number of those policies, COUNT(DISTINCT Policy Number) over the claims CTE rows"
+    comment: "Number of policies. Premium written for a year (so far), with or without claims, always also returns Policy Count next to the premium, also in cross-view answers (from the policy CTE). The premium of the policies affected by claims per interest section or other claims grouping also returns the number of those policies, COUNT(DISTINCT Policy Number) over the claims CTE rows"
     synonyms:
       - number of policies
   - name: Claim Count
@@ -127,7 +127,7 @@ measures:
       currency_code: USD
   - name: Net Incurred Loss (USD)
     expr: SUM(source.incurred_net_usd)
-    comment: "Gross incurred minus recoveries, USD. Equals gross today because recoveries are 0"
+    comment: "Gross incurred minus recoveries, USD. Equals gross today because recoveries are 0. Gross vs net incurred (the recoveries difference) 'in each underwriting year' answers from this view, which lists every policy year including years without claims (0)"
     synonyms:
       - net incurred
     format:
