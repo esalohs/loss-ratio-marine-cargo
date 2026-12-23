@@ -1,0 +1,9 @@
+# Published schema that receives the published tables. Development mode prefixes
+# the name with dev_<short user name>_, so dev publishes to
+# dev_<short user name>_published_v2 (the semantic layer reads it).
+resources:
+  schemas:
+    published_schema:
+      catalog_name: ${var.catalog}
+      name: ${var.published_schema}
+      comment: Published tables of the loss_ratio_marine_cargo pipeline (claim loss, policy loss ratio inputs, client control totals, dimensions)

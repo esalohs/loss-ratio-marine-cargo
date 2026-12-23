@@ -2,6 +2,7 @@
 
 One line per session summary, newest first: date, wave, session id, title, mode, status.
 
+* 2026-12-23 | wave d5 | 24 | Author the transform and published pipeline | edit | pass | [summary](2026-12-23_wd5-24-pipeline-authoring.md)
 * 2026-12-23 | wave d4 | G1 | Record Gate 1 answers | edit | pass | [summary](2026-12-23_wd4-G1-record-gate1.md)
 * 2026-12-22 | wave d4 | G1 | Record Gate 1 answers | edit | blocked | [summary](2026-12-22_wd4-G1-record-gate1.md)
 * 2026-12-22 | wave d3 | 23 | Design and Gate 1 review package | edit | pass | [summary](2026-12-22_wd3-23-design-package.md)

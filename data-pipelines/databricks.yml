@@ -1,0 +1,56 @@
+# loss_ratio_marine_cargo - data engineering pipeline bundle.
+#
+# One Lakeflow Spark Declarative Pipeline (resource key de_pipeline) that builds
+# the transform tables (cleaned and matched, with data quality expectations and
+# quarantine tables) and the published tables from docs/design/pipeline_design.md.
+#
+# Catalog and schema names are bundle variables, so each target uses its own.
+# No workspace host or user names live in this file: development mode derives
+# the schema names from the deploying user's short name.
+bundle:
+  # Project-specific: the bundle name sets the deployment root
+  # (~/.bundle/<name>/<target>), so two projects must never share it.
+  name: "loss_ratio_marine_cargo-data-pipelines"
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Destination catalog of the transform and published schemas
+  transform_schema:
+    description: >-
+      Destination transform schema (exact name). It must already exist: the
+      pipeline publishes the transform and quarantine tables here and uses it as
+      its default schema.
+  published_schema:
+    description: >-
+      Name of the published schema before the development-mode prefix. The
+      bundle creates it (resources/published.schema.yml); development mode
+      prefixes it with dev_<short user name>_.
+  source_catalog:
+    description: Catalog of the source tables (schemas raw, transform and published)
+  valuation_date:
+    description: Valuation (as-of) date of the claim balances, YYYY-MM-DD; claim amounts are converted to USD at the latest rate on or before it
+  fx_rate_type:
+    description: Rate type in the FX rate table used to convert claim amounts to USD (Gate 1 answer fx_rate_type)
+    default: ECLIPSE
+  fx_max_age_days:
+    description: Largest allowed gap in days between the latest FX rate and the valuation date before the rate_fresh check warns
+    default: "31"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: crb_we_marine_uat
+      transform_schema: dev_${workspace.current_user.short_name}_transform_v2
+      published_schema: published_v2
+      source_catalog: crb_we_di_dev
+      valuation_date: "2026-12-20"
+
+  prd:
+    mode: production
+    workspace:
+      root_path: /Workspace/.bundle/${bundle.name}/${bundle.target}

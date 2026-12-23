@@ -1,0 +1,25 @@
+# The transform and published pipeline. Development mode prefixes the name with
+# "[dev <short user name>] ", which is the name the build's runtime target uses.
+resources:
+  pipelines:
+    de_pipeline:
+      name: loss_ratio_marine_cargo_pipeline
+      catalog: ${var.catalog}
+      # Default schema: unqualified names land in the transform schema. Every
+      # dataset name in transformations/ is fully qualified anyway.
+      schema: ${var.transform_schema}
+      serverless: true
+      continuous: false
+      root_path: ../transformations
+      libraries:
+        - glob:
+            include: ../transformations/**
+      # Pipeline parameters, read in SQL as :name (strings; cast at use).
+      parameters:
+        catalog: ${var.catalog}
+        transform_schema: ${var.transform_schema}
+        published_schema: ${resources.schemas.published_schema.name}
+        source_catalog: ${var.source_catalog}
+        valuation_date: ${var.valuation_date}
+        fx_rate_type: ${var.fx_rate_type}
+        fx_max_age_days: ${var.fx_max_age_days}
