@@ -2,7 +2,7 @@
 # Policy-grain loss ratio for marine cargo. One source row = one policy from the published policy_loss_ratio table;
 # claims are summed to the policy first, so premium is never repeated per claim.
 version: 1.1
-comment: "Marine cargo loss ratio at policy grain (published policy_loss_ratio): written gross premium and incurred, paid and general average losses in USD, by underwriting year and client. Ratios are sum of losses over sum of premium at the queried grain, returned as a fraction 0-1. The denominator is written gross premium (100% share, USD), not earned or final adjusted premium, because no earned premium is available (Gate 1 decisions earned_premium_source and precedent_seed_cargo_demo_earned_premium_denominator). Losses are paid plus case reserve, no IBNR, converted at the ECLIPSE rate on or before the valuation date. Conveyance is not available and is left out."
+comment: "Marine cargo loss ratio at policy grain (published policy_loss_ratio): written gross premium and incurred, paid and general average losses in USD, by underwriting year and client. Ratios are sum of losses over sum of premium at the queried grain, returned as a fraction 0-1. The denominator is written gross premium (100% share, USD), not earned or final adjusted premium, because no earned premium is available (Gate 1 decisions earned_premium_source and precedent_seed_cargo_demo_earned_premium_denominator). Losses are paid plus case reserve, no IBNR, converted at the ECLIPSE rate on or before the valuation date. Conveyance is not available and is left out. Use this view for premium, policy counts and premium-based ratios; claim-level incurred, paid and general average amounts and claim counts by underwriting year, client or section come from the claims view. Shares of premium and all ratios are 0-1 fractions; never multiply them by 100. Never JOIN two metric views and call MEASURE across them: aggregate each view by the shared key (Underwriting Year, Client ID, Policy Number or Valuation Date) in its own CTE, then join the CTEs so each view's value is its own column on one row per key, not a UNION. Start from this view when the population is policies or premium, LEFT JOIN the claims CTE and COALESCE missing counts and amounts to 0."
 
 source: ${source_catalog}.${source_schema}.policy_loss_ratio
 
@@ -32,7 +32,7 @@ dimensions:
       - policy year
   - name: Client ID
     expr: source.client_party_id
-    comment: "Local client party the policy premium is attributed to: the client of the policy's claims, or the insured name for policies without claims (Gate 1 decisions client_grain and premium_client_attribution)"
+    comment: "Local client party the policy premium is attributed to: the client of the policy's claims, or the insured name for policies without claims (Gate 1 decisions client_grain and premium_client_attribution). Client-level answers return Client ID together with Client Name, and client results from two views are joined on Client ID"
     synonyms:
       - client party id
       - local party id
@@ -45,7 +45,7 @@ dimensions:
       - assured
   - name: Is Broker Office
     expr: client.is_broker_office
-    comment: "True when the client party is a broker office rather than an end client"
+    comment: "True when the client party is a broker office rather than an end client. When comparing broker offices with end clients, group by this boolean and return it as is (true/false); do not recode it into labels"
   - name: Client Attribution Method
     expr: policy.client_attribution
     comment: "How the policy was attributed to a client: claim_client (from its claims) or insured_name (matched by insured name, policies without claims)"
@@ -93,12 +93,12 @@ measures:
       - number of policies
   - name: Claim Count
     expr: SUM(source.claim_count)
-    comment: "Number of distinct claims on the policies (per claim basis; each claim belongs to one policy)"
+    comment: "Number of distinct claims on the policies of this view (per claim basis; each claim belongs to one policy). For claim counts in claim questions (claims per client, per year, next to premium) use Claim Count from the claims view instead"
     synonyms:
       - number of claims
   - name: Gross Written Premium (USD)
     expr: SUM(source.gross_premium_usd)
-    comment: "Written gross premium at 100% share in USD. Used as the loss ratio denominator because earned premium is not available"
+    comment: "Written gross premium at 100% share in USD. Used as the loss ratio denominator because earned premium is not available. 'Top N clients by premium' means group by Client ID and Client Name, ORDER BY this measure DESC and LIMIT N. A share of total premium is a 0-1 fraction"
     synonyms:
       - GWP
       - gross premium
@@ -109,7 +109,7 @@ measures:
       currency_code: USD
   - name: Gross Written Premium Carrier Share (USD)
     expr: SUM(source.gross_premium_usd * policy.hereto_share_pct / 100)
-    comment: "Written gross premium times the carrier's share (hereto share percent), USD. Equal to the 100% figure today because every share is 100%"
+    comment: "Written gross premium times the carrier's share (hereto share percent), USD. Equal to the 100% figure today because every share is 100%. A loss ratio on our share is incurred divided by this, a 0-1 fraction"
     synonyms:
       - premium at share
       - our share premium

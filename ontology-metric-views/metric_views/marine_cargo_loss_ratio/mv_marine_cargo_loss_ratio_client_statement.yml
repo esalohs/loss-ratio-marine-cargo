@@ -2,7 +2,7 @@
 # Client-statement grain claim totals. One source row = one client, underwriting year and currency
 # from the published claim_loss_by_client_year_currency table, reconciled to the client incurred claims statement.
 version: 1.1
-comment: "Marine cargo claim totals at the client statement grain (client x underwriting year x currency, published claim_loss_by_client_year_currency), in original currency only. This table reproduces the authoritative client incurred claims statement within tolerance on every key (accepted at Gate 1 and Gate 2). Use it to answer client statement questions; use the claims view for USD and interest-section breakdowns."
+comment: "Marine cargo claim totals at the client statement grain (client x underwriting year x currency, published claim_loss_by_client_year_currency), in original currency only. This table reproduces the authoritative client incurred claims statement within tolerance on every key (accepted at Gate 1 and Gate 2). Use it to answer client statement questions; use the claims view for USD and interest-section breakdowns. Statement incurred reconciles to the claims view Gross Incurred Loss (Original Currency), gross and not net. Shares of statement incurred (outstanding share, paid share) are 0-1 fractions; never multiply them by 100. Never JOIN two metric views and call MEASURE across them: aggregate each view by the shared key (Client ID, Underwriting Year, Original Currency) in its own CTE, then join the CTEs so each view's value is its own column on one row per key, and COALESCE missing amounts to 0."
 
 source: ${source_catalog}.${source_schema}.claim_loss_by_client_year_currency
 
@@ -18,25 +18,25 @@ joins:
 dimensions:
   - name: Client ID
     expr: source.client_party_id
-    comment: "Local client party identifier as listed on the client statement"
+    comment: "Local client party identifier as listed on the client statement. Client-level answers return Client ID together with Client Name, and client results from two views are joined on Client ID"
     synonyms:
       - client party id
       - statement client id
   - name: Client Name
     expr: client.client_name
-    comment: "Name of the local client party"
+    comment: "Name of the local client party. Filter a named client with = on the exact name"
     synonyms:
       - client
       - insured
   - name: Underwriting Year
     expr: source.underwriting_year
-    comment: "Year of policy inception"
+    comment: "Year of policy inception. For the change between two named years, return one row with the later year's value minus the earlier year's value, not one row per year"
     synonyms:
       - UW year
       - year of account
   - name: Original Currency
     expr: source.currency_code
-    comment: "Currency of the statement amounts (USD, GBP, EUR). Group by it before reading the amounts"
+    comment: "Currency of the statement amounts, exact ISO codes USD, GBP, EUR (euro = 'EUR', sterling = 'GBP', US dollar = 'USD'); filter with =, not ILIKE. Group by it before reading the amounts"
     synonyms:
       - currency
 
@@ -54,7 +54,7 @@ measures:
         places: 2
   - name: Statement Paid (Original Currency)
     expr: SUM(source.paid)
-    comment: "Paid claims in original currency, on the client statement basis. Only meaningful when grouped by Original Currency"
+    comment: "Paid claims in original currency, on the client statement basis. Only meaningful when grouped by or filtered to one Original Currency. A client's total in one currency is one row: do not split it by underwriting year unless asked. The paid fraction of statement incurred is a 0-1 fraction"
     synonyms:
       - client statement paid
     format:
@@ -64,7 +64,7 @@ measures:
         places: 2
   - name: Statement Outstanding (Original Currency)
     expr: SUM(source.outstanding)
-    comment: "Outstanding claims (case reserve) in original currency, on the client statement basis. Only meaningful when grouped by Original Currency"
+    comment: "Outstanding claims (case reserve) in original currency, on the client statement basis. Only meaningful when grouped by Original Currency. The outstanding share of statement incurred is this divided by Statement Incurred (Original Currency), a 0-1 fraction"
     synonyms:
       - client statement outstanding
       - reserve

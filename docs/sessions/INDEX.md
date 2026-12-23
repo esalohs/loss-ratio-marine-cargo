@@ -2,6 +2,7 @@
 
 One line per session summary, newest first: date, wave, session id, title, mode, status.
 
+* 2026-12-23 | wave 8 | 12 | Tuning Iteration 1 (MV-First) | edit | pass | [summary](2026-12-23_w8-12-tuning-plan-01.md)
 * 2026-12-23 | wave 7 | 11 | Benchmark Baseline & Tuning Plan 01 | edit | pass | [summary](2026-12-23_w7-11-benchmark-baseline.md)
 * 2026-12-23 | wave 6 | 10c | Benchmark Questions: Cross-View | edit | pass | [summary](2026-12-23_w6-10c-cross-view-benchmark.md)
 * 2026-12-23 | wave 6 | 10b | Benchmark Questions: View Group B | edit | pass | [summary](2026-12-23_w6-10b-benchmark-group-b.md)
