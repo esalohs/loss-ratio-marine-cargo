@@ -345,3 +345,17 @@ decisions:
   affects:
   - docs/design/pipeline_design.md
   status: current
+- id: control_client_incurred_claims
+  question: Accept the reconciliation of the published tables to the client incurred claims control?
+  answer: accept
+  source:
+    kind: review
+    gate: data
+    round: 1
+    file: reviews/gate2-data/round-1/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-22'
+  affects:
+  - claim_loss_by_client_year_currency
+  - docs/reconciliation/results.md
+  status: current

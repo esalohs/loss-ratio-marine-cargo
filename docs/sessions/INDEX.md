@@ -2,6 +2,7 @@
 
 One line per session summary, newest first: date, wave, session id, title, mode, status.
 
+* 2026-12-23 | wave d8 | G2 | Record Gate 2 answers | edit | pass | [summary](2026-12-23_wd8-G2-record-gate2-approved.md)
 * 2026-12-23 | wave d8 | G2 | Record Gate 2 answers | edit | blocked | [summary](2026-12-23_wd8-G2-record-gate2.md)
 * 2026-12-23 | wave d7 | 26 | Reconcile against controls; Gate 2 review package | edit | pass | [summary](2026-12-23_wd7-26-reconciliation.md)
 * 2026-12-23 | wave d7 | 28 | Profile the published tables for the semantic layer | edit | pass | [summary](2026-12-23_wd7-28-profile-published.md)
