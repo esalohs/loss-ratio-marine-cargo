@@ -219,3 +219,32 @@ None.
 | Turn | Question | Ground truth | Re-run result | Root cause |
 |---|---|---|---|---|
 | r3_t05 | How many clients are broker offices? | 3 | 0 | The metric view `mv_marine_cargo_loss_ratio_policy_loss_ratio` `Is Broker Office` column returns 0 instead of 3. Ground truth uses `dim_client.is_broker_office` directly. Same defect as round 1. |
+
+---
+
+## Rework round 2 re-run (session 30, wave r2, build run 674546126780559)
+
+Re-run executed 2026-12-23 ~18:20–18:40Z. Agent space `01f1fe8c7eff112eaa2e7537beb90e49`.
+
+All 32 ground-truth queries re-executed SUCCEEDED. No file under `docs/tuning/` and no agent instructions were read.
+
+### Conversation IDs
+
+| Report | Conversation ID |
+|---|---|
+| R1 | `01f1fefdfec1131da4a759237b2fccd0` |
+| R2 | `01f1fefdfecc167dbf52a68acb9708b5` |
+| R3 | `01f1fefdfec114a2b1ef832b0c64b619` |
+| R4 | `01f1fefdfedd14c5a4705025b124cc52` |
+
+### Summary (rework round 1 → round 2)
+
+| Report | Persona | Turns | Rework 1 Score | Rework 2 Score | Δ |
+|---|---|---|---|---|---|
+| R1 | Portfolio Underwriting Manager | 8 | 100.0% | 100.0% | — |
+| R2 | Claims Manager | 8 | 100.0% | 100.0% | — |
+| R3 | Client Account Executive | 8 | 87.5% | 87.5% | — |
+| R4 | Finance and Reconciliation Analyst | 8 | 100.0% | 100.0% | — |
+| **Overall** | | **32** | **96.9%** | **96.9%** | **—** |
+
+Identical to rework round 1. No report regressions. r3_t05 (broker offices) still fails (deferred). r3_t06 (Clients Without Claims) and r4_t02 (FX rates) still pass.

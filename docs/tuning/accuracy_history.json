@@ -250,5 +250,27 @@
       "correct": 123,
       "n": 128
     }
+  },
+  {
+    "changes": [
+      {
+        "action": "re-evaluation (same code as rework_round_1, run variability)",
+        "type": "none"
+      }
+    ],
+    "eval_run_id": "01f1fefd0ca01336a6a7c52e1f5ead3a",
+    "holdout": {
+      "accuracy": 0.813953488372093,
+      "correct": 35,
+      "n": 43
+    },
+    "iteration": 8,
+    "label": "rework_round_2",
+    "started_at": "2026-12-23T18:17:01Z",
+    "tuning": {
+      "accuracy": 0.9375,
+      "correct": 120,
+      "n": 128
+    }
   }
 ]

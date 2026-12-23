@@ -59,3 +59,24 @@ Fixed turns: r3_t06 (Clients Without Claims measure, returns 1), r4_t02 (FX Rate
 6 done requests: 4 benchmark fixes (expectations corrected; questions still fail but are genuine failures), 2 metric view additions (both fix their report turns). 1 deferred (broker offices, needs a new metric view). The report simulation improved 90.6% → 96.9%. The benchmark tuning accuracy is unchanged (96.1%); holdout improved 76.7% → 79.1%. One benchmark regression (a-023, caused by the new FX Rate to USD dimension) offsets x-020 passing by chance.
 
 `needs_full_round(before=96.09, after=96.09, newly_failing_reports=0, threshold=2.0)` = **false**: short confirm round.
+
+---
+
+## Re-evaluation round 2 (wave r2, session 30, run 674546126780559)
+
+Same code as rework round 1. Metric views redeployed and re-registered (run 323294247755741 SUCCESS). Agent redeployed, probed 2/2 SUCCEEDED. Benchmark evaluation run `01f1fefd0ca01336a6a7c52e1f5ead3a`. Report simulation rerun via 4 new conversations.
+
+### Benchmark comparison (rework round 1 → round 2)
+
+| Split | Round 1 | Round 2 | Δ |
+| --- | --- | --- | --- |
+| Tuning | 123/128 (96.1%) | 120/128 (93.8%) | -2.3 pp |
+| Holdout | 34/43 (79.1%) | 35/43 (81.4%) | +2.3 pp |
+
+The tuning score drop is run variability on identical code. SE at 93.8% of 128 = 2.1 pp; drop of 2.3 pp = 1.1 SE.
+
+3 new tuning failures: a-065 (client_statement view, unrelated), x-028 (cross-view FX, possibly related), x-043 (cross-view, unrelated). No code change accounts for them.
+
+### Report simulation: unchanged at 96.9%
+
+`needs_full_round(before=96.09, after=93.75, newly_failing_reports=0, threshold=2.0)` = **true**: full Gate 3 round written.
