@@ -15,7 +15,7 @@ questions:
   - claim_loss_by_client_year_currency
   - docs/reconciliation/results.md
   recommended: accept
-  answer: null
+  answer: accept
   changes:
     accept:
       kind: none
@@ -27,7 +27,7 @@ questions:
       - t_claim_financials
       - claim_loss_by_client_year_currency
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-22"
+  comment: "Approved"
