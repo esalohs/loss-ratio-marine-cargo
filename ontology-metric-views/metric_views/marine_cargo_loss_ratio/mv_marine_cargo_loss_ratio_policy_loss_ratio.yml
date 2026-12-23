@@ -88,17 +88,17 @@ dimensions:
 measures:
   - name: Policy Count
     expr: COUNT(1)
-    comment: "Number of policies. When the question refers to the policies behind the premium (premium 'on those policies', 'for policies matched ...', premium written for a year so far), return Policy Count next to the premium, also in cross-view answers (from the policy CTE)"
+    comment: "Number of policies. When the question refers to the policies behind the premium (premium 'on those policies', 'for policies matched ...', premium written for a year so far), return Policy Count next to the premium, also in cross-view answers (from the policy CTE). The premium of the policies affected by claims per interest section or other claims grouping also returns the number of those policies, COUNT(DISTINCT Policy Number) over the claims CTE rows"
     synonyms:
       - number of policies
   - name: Claim Count
     expr: SUM(source.claim_count)
-    comment: "Number of distinct claims on the policies of this view (per claim basis; each claim belongs to one policy). For claim counts in claim questions (claims per client, per year, next to premium) use Claim Count from the claims view instead. Claims 'the attributed clients have' per Client Attribution Method come from the claims view: aggregate Claim Count and Gross Incurred Loss (USD) per Client ID in the claims CTE, join it to the policy CTE per Client ID and Client Attribution Method, then sum per method; the loss ratio per method is SUM(incurred) / SUM(premium) over that per-client CTE"
+    comment: "Number of distinct claims on the policies of this view (per claim basis; each claim belongs to one policy). For claim counts in claim questions (claims per client, per year, next to premium) use Claim Count from the claims view instead. Per Client Attribution Method: take Gross Incurred Loss (USD) and Gross Written Premium (USD) from this view in a policy CTE per Client ID and Client Attribution Method, and only Claim Count from the claims view in a claims CTE per Client ID (COALESCE 0 after the LEFT JOIN); then per method the loss ratio is SUM(incurred) / SUM(premium) and the claims the attributed clients have is SUM(Claim Count)"
     synonyms:
       - number of claims
   - name: Gross Written Premium (USD)
     expr: SUM(source.gross_premium_usd)
-    comment: "Written gross premium at 100% share in USD. Used as the loss ratio denominator because earned premium is not available. 'Top N clients by premium' means group by Client ID and Client Name, ORDER BY this measure DESC and LIMIT N in the outermost query (after any join to the claims CTE), returning exactly N rows; do not use RANK(), ROW_NUMBER() or a ranking subquery. A share of total premium is a 0-1 fraction. The share of total written premium from clients with an open claim is SUM(premium of the clients whose Open Claim Count from the claims view is greater than 0) / SUM(premium of all clients), a 0-1 fraction, over all valuation rows (no latest-valuation filter: there is one valuation date)"
+    comment: "Written gross premium at 100% share in USD. Used as the loss ratio denominator because earned premium is not available. 'Top N clients by premium' means group by Client ID and Client Name, ORDER BY this measure DESC, Client ID ascending (to break ties) and LIMIT N in the outermost query (after any join to the claims CTE), returning exactly N rows; do not add IS NOT NULL filters and do not use RANK(), ROW_NUMBER() or a ranking subquery. A share of total premium is a 0-1 fraction. The share of total written premium from clients with an open claim is SUM(premium of the clients whose Open Claim Count from the claims view is greater than 0) / SUM(premium of all clients), a 0-1 fraction, over all valuation rows (no latest-valuation filter: there is one valuation date)"
     synonyms:
       - GWP
       - gross premium
@@ -109,7 +109,7 @@ measures:
       currency_code: USD
   - name: Gross Written Premium Carrier Share (USD)
     expr: SUM(source.gross_premium_usd * policy.hereto_share_pct / 100)
-    comment: "Written gross premium times the carrier's share (hereto share percent), USD. Equal to the 100% figure today because every share is 100%. A loss ratio on our share is incurred divided by this, a 0-1 fraction"
+    comment: "Written gross premium times the carrier's share (hereto share percent), USD. Equal to the 100% figure today because every share is 100%. A loss ratio on our share is incurred divided by this, a 0-1 fraction. A net incurred to premium-at-share ratio by underwriting year takes net incurred from the claims view (its own CTE, LEFT JOINed on Underwriting Year, COALESCE 0) and returns premium at share, net incurred and the ratio"
     synonyms:
       - premium at share
       - our share premium

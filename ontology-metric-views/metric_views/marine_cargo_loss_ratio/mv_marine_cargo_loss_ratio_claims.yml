@@ -64,7 +64,7 @@ dimensions:
       - claim number
   - name: Interest Section
     expr: source.interest
-    comment: "Section of the cargo claim: cargo, expenses or general average"
+    comment: "Section of the cargo claim. Values are exactly 'cargo', 'expenses' and 'general average'; do not filter on them unless the question names a subset of sections"
     synonyms:
       - interest
       - claim section
@@ -119,7 +119,7 @@ measures:
       - open claims
   - name: General Average Claim Count
     expr: COUNT(DISTINCT source.claim_id) FILTER (WHERE source.is_general_average AND source.incurred_gross <> 0)
-    comment: "Number of distinct claims with a non-zero general average section"
+    comment: "Number of distinct claims with a non-zero general average section. The measure already filters on the general average section: do not add an Is General Average filter. Per Interest Section, list every section (sections without general average show 0)"
     synonyms:
       - GA claim count
   - name: Paid Loss (Original Currency)
@@ -198,7 +198,7 @@ measures:
       currency_code: USD
   - name: Gross Incurred Loss (USD)
     expr: SUM(source.incurred_gross_usd)
-    comment: "Paid plus outstanding before recoveries, USD at the valuation-date rate; no IBNR. All interest sections, general average included"
+    comment: "Paid plus outstanding before recoveries, USD at the valuation-date rate; no IBNR. All interest sections, general average included. 'Cargo claims' or 'marine cargo claims' means all claims of this view, every interest section: use this measure for them, not the excl General Average measure"
     synonyms:
       - incurred USD
       - gross incurred USD
@@ -214,7 +214,7 @@ measures:
       currency_code: USD
   - name: Net Incurred Loss (USD)
     expr: SUM(source.incurred_net_usd)
-    comment: "Gross incurred minus recoveries, USD. Equals gross today because recoveries are 0. Next to another view's figures, COALESCE to 0 after the LEFT JOIN"
+    comment: "Gross incurred minus recoveries, USD. Equals gross today because recoveries are 0. Next to another view's figures, COALESCE to 0 after the LEFT JOIN. A net incurred to premium-at-share ratio by underwriting year returns three columns per year: Gross Written Premium Carrier Share (USD) from a policy loss ratio view CTE, net incurred from a CTE of this view (COALESCE 0 after the LEFT JOIN on Underwriting Year), and the ratio computed on the coalesced net incurred"
     synonyms:
       - net incurred USD
     format:
@@ -222,7 +222,7 @@ measures:
       currency_code: USD
   - name: Gross Incurred Loss excl General Average (USD)
     expr: SUM(source.incurred_gross_usd) FILTER (WHERE NOT source.is_general_average)
-    comment: "Gross incurred in USD for the cargo and expenses sections only (general average excluded). Answers 'incurred leaving out general average' by underwriting year from this view. Next to another view's figures, a year with no claims stays NULL (do not COALESCE)"
+    comment: "Gross incurred in USD for the cargo and expenses sections only (general average excluded). Use it only when the question leaves out general average or names only the cargo and expenses sections; 'cargo claims' alone means every section (Gross Incurred Loss (USD)). Answers 'incurred leaving out general average' by underwriting year from this view. Next to another view's figures, a year with no claims stays NULL (do not COALESCE)"
     synonyms:
       - incurred ex GA
       - particular average incurred
