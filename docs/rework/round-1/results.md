@@ -13,3 +13,49 @@ One row per open `requested` entry of `reviews/decisions.yaml` (gate acceptance,
 | report_r4_t02_fx_rates | metric_view | done | ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml | New dimension FX Rate to USD (source.fx_rate_to_usd, already published, so no pipeline change), comment naming rate type ECLIPSE and the rate date (FX Rate Date, latest rate on or before the valuation date). Published values: EUR 1.09, GBP 1.27, USD 1.00, all ECLIPSE at 2026-11-30; paid x rate = paid_usd on every row. |
 
 Checks: `python -m genie_ontology_modeled_knowledge_sdk.mv_yaml validate ontology-metric-views/metric_views` = 3 files, 0 errors, 0 warnings. `manifest build` output equals the committed manifest.json (no change). decisions.yaml validates against decisions.schema.json (0 errors). The three benchmark files parse with unique ids (73, 48, 50).
+
+---
+
+## Re-evaluation (wave r2, session 30, run 860954589205547)
+
+Metric views redeployed and re-registered (run 556241789739483 SUCCESS). Agent redeployed, probed 2/2 SUCCEEDED. Benchmark evaluation run `01f1fee9aad21e5cade10a37a154339a` started 2026-12-23T15:58:17Z. Report simulation rerun via 4 new conversations.
+
+### Benchmark comparison (iteration 6 → rework round 1)
+
+| Split | Before | After | Δ |
+| --- | --- | --- | --- |
+| Tuning | 123/128 (96.1%) | 123/128 (96.1%) | 0.0 pp |
+| Holdout | 33/43 (76.7%) | 34/43 (79.1%) | +2.3 pp |
+
+Tuning-split accuracy unchanged. Holdout improved by one question.
+
+The 4 benchmark-fixed questions (a-050, b-112, b-121, x-035) still fail: the expectations are now correct, but the agent still generates different answers. These are genuine failures, no longer benchmark defects.
+
+| Question | Before (iter 6) | After (rework) | Note |
+| --- | --- | --- | --- |
+| a-023 | pass | **fail** | Regression: agent returned FX Rate Date grouped by currency instead of a single rate date. Caused by the new FX Rate to USD dimension. |
+| x-020 | fail (run variability) | **pass** | Fixed by chance (run variability). |
+| a-050 | fail (benchmark defect) | fail | Still fails; expectation now correct (intersection count). |
+| b-112 | fail (benchmark defect) | fail | Still fails; expectation now correct (Client ID + Client Name). |
+| b-121 | fail (benchmark defect) | fail | Still fails; expectation now correct (valuation date only). |
+| x-035 | fail (benchmark defect) | fail (needs_review) | Still fails; expectation now correct (count=0); grader marks needs_review on the empty-vs-zero comparison. |
+
+Benchmark regressions: 1 (a-023). Benchmark fixes: 1 (x-020). Net tuning: unchanged.
+
+### Report simulation comparison (round 1 → rework round 1)
+
+| Report | Before | After | Δ |
+| --- | --- | --- | --- |
+| R1 Portfolio Underwriting Manager | 8/8 (100.0%) | 8/8 (100.0%) | — |
+| R2 Claims Manager | 8/8 (100.0%) | 8/8 (100.0%) | — |
+| R3 Client Account Executive | 6/8 (75.0%) | 7/8 (87.5%) | +12.5% |
+| R4 Finance and Reconciliation Analyst | 7/8 (87.5%) | 8/8 (100.0%) | +12.5% |
+| **Overall** | **29/32 (90.6%)** | **31/32 (96.9%)** | **+6.3%** |
+
+Fixed turns: r3_t06 (Clients Without Claims measure, returns 1), r4_t02 (FX Rate to USD dimension, returns EUR 1.09 / GBP 1.27). Still failing: r3_t05 (broker offices, deferred). Report regressions: 0. Newly failing report answers: 0.
+
+### Summary
+
+6 done requests: 4 benchmark fixes (expectations corrected; questions still fail but are genuine failures), 2 metric view additions (both fix their report turns). 1 deferred (broker offices, needs a new metric view). The report simulation improved 90.6% → 96.9%. The benchmark tuning accuracy is unchanged (96.1%); holdout improved 76.7% → 79.1%. One benchmark regression (a-023, caused by the new FX Rate to USD dimension) offsets x-020 passing by chance.
+
+`needs_full_round(before=96.09, after=96.09, newly_failing_reports=0, threshold=2.0)` = **false**: short confirm round.

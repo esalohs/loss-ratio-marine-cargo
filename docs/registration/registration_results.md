@@ -40,3 +40,20 @@ Installed SDK wheel `genie_ontology_modeled_knowledge_sdk` 0.1.14 (`releases/0.1
 ## Resolved target
 
 `docs/registration/resolved_target.json` holds the dev target's catalog, schema and warehouse_id, taken from `bundle summary --target dev` after deploy.
+
+## Gate 3 rework re-registration (session 30, wave r2, build run 860954589205547)
+
+Build run started 2026-12-23 15:21:05 UTC. Changed views (session 29): `mv_marine_cargo_loss_ratio_policy_loss_ratio` (Clients Without Claims measure, Has Claims / Is Broker Office / view comments) and `mv_marine_cargo_loss_ratio_claims` (FX Rate to USD dimension).
+
+| Field | Value |
+|---|---|
+| `bundle validate --strict --target dev` | Validation OK |
+| `bundle deploy --target dev` | source-linked, 0 files uploaded, 1 resource unchanged |
+| Run id | 556241789739483 (job 295321043614339), `bundle run register_metric_views --target dev` |
+| Result state | TERMINATED SUCCESS (15:50:54 to 15:53:30 UTC, after the build run started) |
+| `generate_manifest` | 3 metric views, 0 warnings |
+| `ensure_schema` | schema existed, no grant warnings |
+| `smoke_test` | 3 passed, 0 failed |
+| `cardinality_test` | 3 checked, 0 failed |
+
+Independent check: `information_schema.tables` last altered 15:52:23 UTC for all three views; columns now claims 32, client_statement 8, policy_loss_ratio 31. `FX Rate to USD` (claims) and `Clients Without Claims` (policy_loss_ratio) resolve; `MEASURE(Clients Without Claims)` = 1, FX Rate to USD values 1.00 / 1.09 / 1.27, as session 29 expected.

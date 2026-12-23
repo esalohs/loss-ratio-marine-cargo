@@ -121,3 +121,101 @@ WHERE `Original Currency` IN ('GBP', 'EUR')
 * partial (0.5): result contains headline value(s) but misses part of a breakdown, or matches only after a unit or rounding difference beyond tolerance.
 * fail (0.0): no query, failed query, or wrong values.
 * Report score = mean of turn scores; overall score = mean over all 32 turns.
+
+---
+
+## Rework round 1 re-run (session 30, wave r2, build run 860954589205547)
+
+Re-run executed 2026-12-23 \~15:45–16:10Z. Agent space `01f1fe8c7eff112eaa2e7537beb90e49`.
+
+All 32 ground-truth queries re-executed SUCCEEDED and returned values identical to round 1.
+
+No file under `docs/tuning/` and no agent instructions were read.
+
+### Conversation IDs
+
+| Report | Conversation ID |
+|---|---|
+| R1 | `01f1feea36b31ae5a3f2eeb6c9debf1d` |
+| R2 | `01f1feea36c6197b84c32a2d573e1746` |
+| R3 | `01f1feea3769178cb42a26e65231ae1a` |
+| R4 | `01f1feea36d61ffdbcdf0cff0904017c` |
+
+### Summary (before → after)
+
+| Report | Persona | Turns | Round 1 Score | Re-run Score | Δ |
+|---|---|---|---|---|---|
+| R1 | Portfolio Underwriting Manager | 8 | 100.0% | 100.0% | — |
+| R2 | Claims Manager | 8 | 100.0% | 100.0% | — |
+| R3 | Client Account Executive | 8 | 75.0% | 87.5% | +12.5% |
+| R4 | Finance and Reconciliation Analyst | 8 | 87.5% | 100.0% | +12.5% |
+| **Overall** | | **32** | **90.6%** | **96.9%** | **+6.3%** |
+
+### R1: Portfolio Underwriting Manager (re-run)
+
+| Turn | Question | Query state | Round 1 | Re-run | Reason |
+|---|---|---|---|---|---|
+| t01 | What is the total gross written premium in USD across all marine cargo policies? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t02 | And what is the total gross incurred loss in USD? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t03 | What is the overall gross loss ratio? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t04 | Break the gross loss ratio down by underwriting year. | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t05 | Which underwriting year has the highest gross loss ratio? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t06 | How many policies were written in each underwriting year? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t07 | How many distinct claims are there per underwriting year? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t08 | Show the paid loss ratio by underwriting year. | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+
+### R2: Claims Manager (re-run)
+
+| Turn | Question | Query state | Round 1 | Re-run | Reason |
+|---|---|---|---|---|---|
+| t01 | How many claims are open and how many are closed? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t02 | What is the total outstanding reserve in USD? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t03 | Split gross incurred loss in USD by interest (cargo, expenses, general average). | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t04 | What is the gross loss ratio excluding general average? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t05 | What is the total general average incurred loss in USD? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t06 | How many claims have a non-zero general average amount? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t07 | Show gross incurred loss by claim currency, in the original currency. | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t08 | List the top 5 claims by gross incurred loss in USD. | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+
+### R3: Client Account Executive (re-run)
+
+| Turn | Question | Query state | Round 1 | Re-run | Reason |
+|---|---|---|---|---|---|
+| t01 | How many clients have at least one policy? | SUCCEEDED | 1.0 | 1.0 | result contains 44 (ground truth) |
+| t02 | Who are the top 5 clients by gross incurred loss in USD? Show the client party id. | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t03 | What is the gross loss ratio for client party 1? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t04 | How many policies does client party 1 have? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t05 | How many clients are broker offices? | SUCCEEDED | 0.0 | 0.0 | Genie returned 0; ground truth is 3. Same MV defect as round 1. |
+| t06 | How many clients have policies but no claims at all? | SUCCEEDED | 0.0 | **1.0** | **FIXED.** Genie returned 1 via `Clients Without Claims` measure; matches ground truth. Round 1 returned 3. |
+| t07 | How many policies have no claims? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t08 | What is the average gross premium per policy in USD? | SUCCEEDED | 1.0 | 1.0 | value within tolerance |
+
+### R4: Finance and Reconciliation Analyst (re-run)
+
+| Turn | Question | Query state | Round 1 | Re-run | Reason |
+|---|---|---|---|---|---|
+| t01 | For underwriting year 2024, what are incurred claims in native currency, by currency? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t02 | What FX rates to USD are used for GBP and EUR claims? | SUCCEEDED | 0.0 | **1.0** | **FIXED.** Genie returned EUR 1.09, GBP 1.27 (plus FX Rate Type and Date); matches ground truth. Round 1 did not return the numeric rate. |
+| t03 | What is the overall net loss ratio? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t04 | What are total recoveries in USD? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t05 | For underwriting year 2023, what are paid loss and gross incurred loss in USD? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t06 | What is the valuation date of the claims data? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t07 | Show net incurred loss excluding general average in USD by underwriting year. | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+| t08 | Which underwriting year has the most claims in GBP, and how many? | SUCCEEDED | 1.0 | 1.0 | all ground-truth rows matched |
+
+### Fixed turns (passed now, failed in round 1)
+
+| Turn | Question | Round 1 result | Re-run result | What changed |
+|---|---|---|---|---|
+| r3_t06 | How many clients have policies but no claims at all? | Genie returned 3 (per-policy flag) | Genie returned 1 (dedicated measure) | Agent now uses `Clients Without Claims` measure which aggregates correctly across all policies per client. |
+| r4_t02 | What FX rates to USD are used for GBP and EUR claims? | Genie returned rate type and claim count, not the numeric rate | Genie returned EUR 1.09, GBP 1.27 | Agent now selects `FX Rate to USD` column directly from claims MV. |
+
+### Regressions (passed in round 1, fail now)
+
+None.
+
+### Still failing
+
+| Turn | Question | Ground truth | Re-run result | Root cause |
+|---|---|---|---|---|
+| r3_t05 | How many clients are broker offices? | 3 | 0 | The metric view `mv_marine_cargo_loss_ratio_policy_loss_ratio` `Is Broker Office` column returns 0 instead of 3. Ground truth uses `dim_client.is_broker_office` directly. Same defect as round 1. |

@@ -1,0 +1,130 @@
+version: 1
+gate: acceptance
+round: 2
+build_run_id: '860954589205547'
+created: '2026-12-23'
+readme: README.md
+questions:
+- id: confirm_benchmark_fixes
+  type: finding
+  question: The 4 benchmark expectations (a-050, b-112, b-121, x-035) were corrected.
+    The questions still fail because the agent gives different answers. Accept the
+    corrected expectations?
+  context: Benchmark defects fixed in round 1. The expectations are now correct, but
+    tuning accuracy is unchanged (96.1%). These questions are genuine failures, not
+    defects.
+  finding: The 4 benchmark expectations were rewritten. a-050 counts the intersection
+    (221), b-112 returns Client ID with Client Name, b-121 returns the valuation date
+    only, x-035 counts keys off by more than one unit (0). All expected SQL ran SUCCEEDED.
+    The agent still fails them.
+  evidence: README.md#changes-applied-wave-r1-session-29
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  - docs/tuning/benchmark/group_b.yml
+  - docs/tuning/benchmark/cross_view.yml
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: Accept the corrected expectations. The 4 questions remain genuine
+        failures for future tuning.
+    fix:
+      kind: benchmark
+      description: Further adjust the expectations (describe what to change under
+        other_changes).
+      targets:
+      - docs/tuning/benchmark/
+- id: confirm_metric_view_fixes
+  type: finding
+  question: The Clients Without Claims measure and FX Rate to USD dimension were added.
+    Report turns r3_t06 and r4_t02 now pass. Accept these metric view changes?
+  context: Metric view changes from round 1. Report simulation improved 90.6% to
+    96.9%.
+  finding: Clients Without Claims (policy_loss_ratio) returns 1. FX Rate to USD (claims)
+    returns EUR 1.09, GBP 1.27, USD 1.00. Both report turns now pass. One benchmark
+    regression. a-023 now fails because the FX Rate to USD dimension causes the agent
+    to group by currency when asked for the single rate date.
+  evidence: README.md#scores-before-and-after
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: Accept the metric view changes and the a-023 regression.
+    fix:
+      kind: metric_view
+      description: Adjust the metric view changes (describe what to change under other_changes).
+      targets:
+      - ontology-metric-views/metric_views/marine_cargo_loss_ratio/
+- id: confirm_regressions
+  type: finding
+  question: One benchmark regression (a-023) and zero report regressions. Accept?
+  context: 'a-023 (Which rate date is used to convert claim amounts to US dollars?)
+    was a tuning-split pass at iteration 6, fails after the rework. The FX Rate to
+    USD dimension (added for r4_t02) causes the agent to group by currency. Net tuning
+    accuracy unchanged.'
+  finding: The regression is a side effect of the FX Rate to USD dimension. The report
+    question (r4_t02, FX rates per currency) passes. The benchmark question (a-023,
+    single rate date) fails. Reverting the dimension would re-break the report turn.
+    The net is plus 0 tuning, plus 1 holdout, plus 2 reports.
+  evidence: README.md#regressions
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: Accept the regression. a-023 remains a failure for future tuning.
+    fix:
+      kind: metric_view
+      description: Add a comment to disambiguate the rate date vs rate-per-currency
+        (describe under other_changes).
+      targets:
+      - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
+- id: confirm_deferred
+  type: finding
+  question: report_r3_t05_broker_offices was deferred because counting all clients
+    needs a new dim_client metric view. Accept or add it?
+  context: The 3 broker-office clients have no policies or claims. The loss ratio
+    views only include clients with policies.
+  finding: Counting all clients (including those without policies) requires a new
+    metric view sourced from dim_client, with its own manifest entry and agent data
+    source. This is outside the round 1 request target.
+  evidence: README.md#deferred
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: Accept that clients without policies are outside the loss ratio
+        semantic layer. r3_t05 stays failed.
+    fix:
+      kind: metric_view
+      description: Add a client dimension metric view over dim_client in a future
+        build (requires new YAML, manifest entry, agent data source).
+      targets:
+      - ontology-metric-views/metric_views/marine_cargo_loss_ratio/
+- id: other_changes
+  type: free_text
+  question: Anything else before accepting the build?
+  context: Leave empty when there is nothing else.
+  evidence: README.md
+  required: false
+  affects:
+  - docs/rework/
+  rationale: The re-evaluation above covers the round 1 changes.
+  depends_on: []
+  scope: project
+  answer: null
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null
