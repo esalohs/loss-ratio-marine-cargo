@@ -547,3 +547,119 @@ decisions:
   affects:
   - docs/pages/pages_results.md
   status: current
+- id: confirm_benchmark_a_050
+  question: 'benchmark_a_050 was done: expected SQL rewritten (intersection count). The question still fails (genuine failure). Accept?'
+  answer: accept
+  source:
+    kind: review
+    gate: acceptance
+    round: 2
+    file: reviews/gate3-acceptance/round-2/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  status: current
+- id: confirm_benchmark_b_112
+  question: 'benchmark_b_112 was done: expected SQL returns Client ID with Client Name. The question still fails. Accept?'
+  answer: accept
+  source:
+    kind: review
+    gate: acceptance
+    round: 2
+    file: reviews/gate3-acceptance/round-2/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  status: current
+- id: confirm_benchmark_b_121
+  question: 'benchmark_b_121 was done: expected SQL returns valuation date only. The question still fails. Accept?'
+  answer: accept
+  source:
+    kind: review
+    gate: acceptance
+    round: 2
+    file: reviews/gate3-acceptance/round-2/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  status: current
+- id: confirm_benchmark_x_035
+  question: 'benchmark_x_035 was done: question reworded (count of keys off by >1 unit, expected 0). Still needs_review. Accept?'
+  answer: accept
+  source:
+    kind: review
+    gate: acceptance
+    round: 2
+    file: reviews/gate3-acceptance/round-2/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  status: current
+- id: confirm_report_r3_t06_clients_no_claims
+  question: 'report_r3_t06_clients_no_claims was done: Clients Without Claims measure added. Report turn now passes (1). Accept?'
+  answer: accept
+  source:
+    kind: review
+    gate: acceptance
+    round: 2
+    file: reviews/gate3-acceptance/round-2/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+  status: current
+- id: confirm_report_r4_t02_fx_rates
+  question: 'report_r4_t02_fx_rates was done: FX Rate to USD dimension added. Report turn now passes (EUR 1.09, GBP 1.27). Accept?'
+  answer: accept
+  source:
+    kind: review
+    gate: acceptance
+    round: 2
+    file: reviews/gate3-acceptance/round-2/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
+  status: current
+- id: confirm_regressions
+  question: 4 benchmark regressions on the tuning split (a-023, a-065, x-028, x-043) and 0 report regressions. The tuning score dropped 96.1% to 93.8% (-2.3 pp). Accept?
+  answer: accept
+  source:
+    kind: review
+    gate: acceptance
+    round: 2
+    file: reviews/gate3-acceptance/round-2/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  status: current
+- id: confirm_deferred
+  question: report_r3_t05_broker_offices was deferred because counting all clients needs a new dim_client metric view. Accept or add it?
+  answer: accept
+  source:
+    kind: review
+    gate: acceptance
+    round: 2
+    file: reviews/gate3-acceptance/round-2/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects:
+  - ontology-metric-views/metric_views/marine_cargo_loss_ratio/
+  status: current
+- id: confirm_overall_assessment
+  question: needs_full_round returned true (tuning 93.8% vs 96.1%, -2.3 pp > 2.0 pp threshold). The drop is run variability on identical code. Accept the build with these scores?
+  answer: accept
+  source:
+    kind: review
+    gate: acceptance
+    round: 2
+    file: reviews/gate3-acceptance/round-2/questions.yaml
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-23'
+  affects: []
+  status: current

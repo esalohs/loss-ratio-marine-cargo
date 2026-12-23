@@ -2,6 +2,7 @@
 
 One line per session summary, newest first: date, wave, session id, title, mode, status.
 
+* 2026-12-23 | wave a3 | G3F | Record the confirm round and write the build summary (run 481997796110193) | edit | pass | [summary](2026-12-23_wa3-G3F-build-summary.md)
 * 2026-12-23 | wave a3 | G3F | Record the confirm round and write the build summary | edit | blocked | [summary](2026-12-23_wa3-G3F-awaiting-gate3-review.md)
 * 2026-12-23 | wave r2 | 30 | Redeploy, re-evaluate, write the confirm round (rerun, run 674546126780559) | edit | pass | [summary](2026-12-23_wr2-30-reevaluate-r2.md)
 * 2026-12-23 | wave r2 | 30 | Redeploy, re-evaluate, write the confirm round | edit | pass | [summary](2026-12-23_wr2-30-reevaluate.md)
