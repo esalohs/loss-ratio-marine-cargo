@@ -378,6 +378,11 @@ decisions:
     targets:
     - docs/tuning/benchmark/group_a.yml
     - a-050
+  resolution:
+    outcome: done
+    evidence: docs/tuning/benchmark/group_a.yml a-050 expected_sql now counts distinct claims having all three interest sections (question unchanged); ran read-only on 2026-12-23 = 221, matching COUNT of claim_loss claims with 3 distinct interests (221). Session 29, docs/rework/round-1/results.md.
+    round: 1
+    wave: r1
 - id: benchmark_b_112
   question: Fix the expected answer of benchmark question b-112 (top ten clients by premium with gross loss ratio)?
   answer: fix
@@ -397,6 +402,11 @@ decisions:
     targets:
     - docs/tuning/benchmark/group_b.yml
     - b-112
+  resolution:
+    outcome: done
+    evidence: docs/tuning/benchmark/group_b.yml b-112 expected_sql returns Client ID with Client Name (Client ID breaks premium ties), as x-009 does; ran read-only on 2026-12-23, 10 rows. Session 29, docs/rework/round-1/results.md.
+    round: 1
+    wave: r1
 - id: benchmark_b_121
   question: Fix the expected answer of benchmark question b-121 (valuation date of the policy loss figures)?
   answer: fix
@@ -416,6 +426,11 @@ decisions:
     targets:
     - docs/tuning/benchmark/group_b.yml
     - b-121
+  resolution:
+    outcome: done
+    evidence: docs/tuning/benchmark/group_b.yml b-121 expected_sql returns the valuation date only (Policy Count removed); ran read-only on 2026-12-23, one row 2026-12-20. Session 29, docs/rework/round-1/results.md.
+    round: 1
+    wave: r1
 - id: benchmark_x_035
   question: Fix benchmark question x-035 (client statement keys off from the claims data by more than one unit)?
   answer: fix
@@ -435,6 +450,11 @@ decisions:
     targets:
     - docs/tuning/benchmark/cross_view.yml
     - x-035
+  resolution:
+    outcome: done
+    evidence: docs/tuning/benchmark/cross_view.yml x-035 question and expected_sql now ask for the number of client, year and currency keys off by more than one unit (as the request allows); ran read-only on 2026-12-23, one row = 0, so the expected result is no longer empty. Session 29, docs/rework/round-1/results.md.
+    round: 1
+    wave: r1
 - id: report_r3_t05_broker_offices
   question: "The agent answered 0 instead of 3 to 'How many clients are broker offices?'. Fix, accept or investigate?"
   answer: fix
@@ -455,6 +475,11 @@ decisions:
     targets:
     - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
     - Is Broker Office
+  resolution:
+    outcome: deferred
+    evidence: Read-only SQL on 2026-12-23 confirmed the 3 broker-office clients of dim_client have no policies (0 in policy_loss_ratio) and no claims (0 in claim_loss), so no loss ratio view can count them; a client count over all clients needs a new metric view sourced from dim_client (new YAML, manifest entry, agent data source), which is outside this request's target file. Done in scope - the Is Broker Office comment and the policy_loss_ratio view comment now say the loss ratio views only hold clients with policies (or claims). Deferred to the owner - add a client metric view over dim_client in a later round, or accept. Session 29, docs/rework/round-1/results.md.
+    round: 1
+    wave: r1
 - id: report_r3_t06_clients_no_claims
   question: "The agent answered 3 instead of 1 to 'How many clients have policies but no claims at all?'. Fix or accept?"
   answer: fix
@@ -475,6 +500,11 @@ decisions:
     targets:
     - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
     - Has Claims
+  resolution:
+    outcome: done
+    evidence: mv_marine_cargo_loss_ratio_policy_loss_ratio.yml - Has Claims comment says the flag is per policy; new measure Clients Without Claims = COUNT(DISTINCT client_party_id) - COUNT(DISTINCT client_party_id) FILTER (WHERE claim_count > 0). Same expression on published policy_loss_ratio returns 1 (expected 1). mv_yaml validate 0 errors; manifest.json rebuilt unchanged. Takes effect after redeploy (wave r2). Session 29.
+    round: 1
+    wave: r1
 - id: report_r4_t02_fx_rates
   question: The agent did not return the FX rates to USD for GBP and EUR claims. Fix or accept?
   answer: fix
@@ -495,6 +525,11 @@ decisions:
     targets:
     - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
     - FX Rate to USD
+  resolution:
+    outcome: done
+    evidence: mv_marine_cargo_loss_ratio_claims.yml - new dimension FX Rate to USD (source.fx_rate_to_usd, already in published claim_loss, no pipeline change) with a comment naming rate type ECLIPSE and the rate date (FX Rate Date, latest rate on or before the valuation date). Published data - EUR 1.09, GBP 1.27, USD 1.00, all ECLIPSE at 2026-11-30; paid x rate = paid_usd on every row. mv_yaml validate 0 errors. Takes effect after redeploy (wave r2). Session 29.
+    round: 1
+    wave: r1
 - id: publish_pages
   question: Publish this project's glossary Pages after sign-off? Publishing also makes this project's decisions available to future builds as precedents.
   answer: 'yes'

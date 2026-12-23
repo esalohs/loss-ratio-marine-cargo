@@ -104,6 +104,14 @@ dimensions:
     format:
       type: date
       date_format: year_month_day
+  - name: FX Rate to USD
+    expr: source.fx_rate_to_usd
+    comment: "Rate used to convert the row's original-currency amounts to the USD amounts: USD per one unit of Original Currency (USD is 1), rate type ECLIPSE (FX Rate Type, the claims system rate) at FX Rate Date, the latest rate on or before the valuation date (Gate 1 decisions fx_rate_type and fx_rate_date). One rate per Original Currency. For 'which FX rates to USD were used', return one row per Original Currency with FX Rate to USD, FX Rate Type and FX Rate Date (Gate 3 decision report_r4_t02_fx_rates)"
+    synonyms:
+      - FX rate
+      - exchange rate
+      - conversion rate
+      - rate to USD
 
 measures:
   - name: Claim Count

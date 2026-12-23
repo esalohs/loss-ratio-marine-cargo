@@ -140,9 +140,10 @@
   tags: ["type:simple", "view:mv_marine_cargo_loss_ratio_policy_loss_ratio", "measure:Policy Count", "measure:Claim Count", "dimension:Underwriting Year"]
 - id: b-112
   question: Which ten clients bring in the most premium, and what is their gross loss ratio?
+  # Gate 3 decision benchmark_b_112 (round 1, wave r1): return Client ID with Client Name, as x-009 does; Client ID breaks premium ties.
   expected_sql: |-
-    SELECT `Client Name`, MEASURE(`Gross Written Premium (USD)`) AS premium, MEASURE(`Gross Loss Ratio`) AS gross_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_loss_ratio GROUP BY ALL ORDER BY premium DESC LIMIT 10
-  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_policy_loss_ratio", "measure:Gross Written Premium (USD)", "measure:Gross Loss Ratio", "dimension:Client Name"]
+    SELECT `Client ID`, `Client Name`, MEASURE(`Gross Written Premium (USD)`) AS premium, MEASURE(`Gross Loss Ratio`) AS gross_loss_ratio FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_loss_ratio GROUP BY ALL ORDER BY premium DESC, `Client ID` LIMIT 10
+  tags: ["type:breakdown", "view:mv_marine_cargo_loss_ratio_policy_loss_ratio", "measure:Gross Written Premium (USD)", "measure:Gross Loss Ratio", "dimension:Client ID", "dimension:Client Name"]
 - id: b-113
   question: What is the loss ratio for Prairie Grain Co in each underwriting year?
   expected_sql: |-
@@ -185,9 +186,10 @@
   tags: ["type:edge", "view:mv_marine_cargo_loss_ratio_policy_loss_ratio", "measure:Policy Count", "measure:Gross Written Premium (USD)", "dimension:Has Claims"]
 - id: b-121
   question: What valuation date are the policy loss figures stated at?
+  # Gate 3 decision benchmark_b_121 (round 1, wave r1): Policy Count removed; the expected result is the valuation date only.
   expected_sql: |-
-    SELECT `Valuation Date`, MEASURE(`Policy Count`) AS policies FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_loss_ratio GROUP BY ALL ORDER BY `Valuation Date`
-  tags: ["type:simple", "view:mv_marine_cargo_loss_ratio_policy_loss_ratio", "measure:Policy Count", "dimension:Valuation Date"]
+    SELECT DISTINCT `Valuation Date` FROM (SELECT `Valuation Date`, MEASURE(`Policy Count`) AS n FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy_loss_ratio GROUP BY ALL) ORDER BY `Valuation Date`
+  tags: ["type:simple", "view:mv_marine_cargo_loss_ratio_policy_loss_ratio", "dimension:Valuation Date"]
 - id: b-122
   question: What is our-share premium by year of account?
   expected_sql: |-

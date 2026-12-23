@@ -271,15 +271,16 @@
     FROM s LEFT JOIN c ON s.ccy = c.ccy ORDER BY s.ccy
   tags: [type:cross_view, view:mv_marine_cargo_loss_ratio_claims, view:mv_marine_cargo_loss_ratio_client_statement, measure:mv_marine_cargo_loss_ratio_client_statement.Statement Incurred (Original Currency), measure:mv_marine_cargo_loss_ratio_claims.Gross Incurred Loss (USD), dimension:mv_marine_cargo_loss_ratio_client_statement.Original Currency, dimension:mv_marine_cargo_loss_ratio_claims.Original Currency, edge:fx]
 - id: x-035
-  question: List any client, year and currency where the client statement incurred is off from the claims data by more than one unit of currency.
+  # Gate 3 decision benchmark_x_035 (round 1, wave r1): the list form always had an empty expected result, so the question
+  # (as the request allows) now asks for the number of keys off by more than one unit; expected 0 on 2026-12-23.
+  question: How many client, year and currency combinations have a client statement incurred that is off from the claims data by more than one unit of currency?
   expected_sql: |
     WITH s AS (SELECT `Client ID` AS client_id, `Underwriting Year` AS uw_year, `Original Currency` AS ccy, MEASURE(`Statement Incurred (Original Currency)`) AS statement_incurred FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_client_statement GROUP BY ALL),
     c AS (SELECT `Client ID` AS client_id, `Underwriting Year` AS uw_year, `Original Currency` AS ccy, MEASURE(`Gross Incurred Loss (Original Currency)`) AS claims_incurred FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims GROUP BY ALL)
-    SELECT COALESCE(s.client_id, c.client_id) AS client_id, COALESCE(s.uw_year, c.uw_year) AS uw_year, COALESCE(s.ccy, c.ccy) AS ccy, s.statement_incurred, c.claims_incurred
+    SELECT COUNT(*) AS keys_off_by_more_than_one_unit
     FROM s FULL OUTER JOIN c ON s.client_id = c.client_id AND s.uw_year = c.uw_year AND s.ccy = c.ccy
     WHERE ABS(COALESCE(s.statement_incurred, 0) - COALESCE(c.claims_incurred, 0)) > 1
-    ORDER BY client_id, uw_year, ccy
-  tags: [type:cross_view, view:mv_marine_cargo_loss_ratio_claims, view:mv_marine_cargo_loss_ratio_client_statement, measure:mv_marine_cargo_loss_ratio_client_statement.Statement Incurred (Original Currency), measure:mv_marine_cargo_loss_ratio_claims.Gross Incurred Loss (Original Currency), dimension:mv_marine_cargo_loss_ratio_client_statement.Client ID, dimension:mv_marine_cargo_loss_ratio_client_statement.Underwriting Year, dimension:mv_marine_cargo_loss_ratio_client_statement.Original Currency, dimension:mv_marine_cargo_loss_ratio_claims.Client ID, dimension:mv_marine_cargo_loss_ratio_claims.Underwriting Year, dimension:mv_marine_cargo_loss_ratio_claims.Original Currency, kpi:reconciliation, edge:may_be_empty]
+  tags: [type:cross_view, view:mv_marine_cargo_loss_ratio_claims, view:mv_marine_cargo_loss_ratio_client_statement, measure:mv_marine_cargo_loss_ratio_client_statement.Statement Incurred (Original Currency), measure:mv_marine_cargo_loss_ratio_claims.Gross Incurred Loss (Original Currency), dimension:mv_marine_cargo_loss_ratio_client_statement.Client ID, dimension:mv_marine_cargo_loss_ratio_client_statement.Underwriting Year, dimension:mv_marine_cargo_loss_ratio_client_statement.Original Currency, dimension:mv_marine_cargo_loss_ratio_claims.Client ID, dimension:mv_marine_cargo_loss_ratio_claims.Underwriting Year, dimension:mv_marine_cargo_loss_ratio_claims.Original Currency, kpi:reconciliation, edge:zero_count]
 - id: x-036
   question: By currency, compare net incurred in the claims data with incurred on the client statement.
   expected_sql: |

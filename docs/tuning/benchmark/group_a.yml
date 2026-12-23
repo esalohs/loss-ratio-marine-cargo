@@ -201,8 +201,10 @@
   tags: [type:edge, view:mv_marine_cargo_loss_ratio_claims, measure:Claim Count, dimension:Is Broker Office, edge:zero_count]
 - id: a-050
   question: How many distinct claims have a cargo section, an expenses section and a general average section?
-  expected_sql: SELECT `Interest Section`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims GROUP BY ALL ORDER BY 1
-  tags: [type:edge, view:mv_marine_cargo_loss_ratio_claims, measure:Claim Count, dimension:Interest Section, edge:claim_counts_once_per_section]
+  # Gate 3 decision benchmark_a_050 (round 1, wave r1): the question asks for the intersection, so the expected SQL
+  # counts distinct claims that have all three interest sections (221 on 2026-12-23; was a count per section).
+  expected_sql: SELECT COUNT(*) AS claim_count FROM (SELECT claim_id FROM (SELECT `Claim ID` AS claim_id, `Interest Section` AS section, MEASURE(`Claim Count`) AS n FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims GROUP BY ALL) GROUP BY claim_id HAVING COUNT(DISTINCT section) = 3)
+  tags: [type:edge, view:mv_marine_cargo_loss_ratio_claims, measure:Claim Count, dimension:Claim ID, dimension:Interest Section, edge:claim_has_all_sections]
 - id: a-051
   question: What is total gross incurred in original currency for claims booked in US dollars?
   expected_sql: SELECT MEASURE(`Gross Incurred Loss (Original Currency)`) AS gross_incurred_usd_ccy FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claims WHERE `Original Currency` = 'USD'
