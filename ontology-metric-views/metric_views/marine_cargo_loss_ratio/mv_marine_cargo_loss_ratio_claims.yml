@@ -2,7 +2,7 @@
 # Claim-section grain loss metrics for marine cargo. One source row = one claim, currency and interest section
 # (cargo, expenses, general average) from the published claim_loss table, valued as at the valuation date.
 version: 1.1
-comment: "Marine cargo claim losses at claim x currency x interest-section grain (published claim_loss), as at the valuation date. Paid, outstanding (case reserve) and incurred in original currency and in USD at the ECLIPSE rate on or before the valuation date. Incurred is paid plus case reserve; no IBNR. Recoveries are recorded as 0 today, so net equals gross until recoveries are loaded. Conveyance is not available in any source and is left out (Gate 1 decision conveyance_source). Use this view for claim-level incurred, paid, outstanding, general average and claim counts by underwriting year, client, section or currency, also when no premium is asked; the policy loss ratio view is for premium and premium-based ratios. Shares and ratios are 0-1 fractions; never multiply them by 100. Never JOIN two metric views and call MEASURE across them: aggregate each view by the shared key (Underwriting Year, Client ID, Policy Number or Valuation Date) in its own CTE, then join the CTEs so each view's value is its own column on one row per key, not a UNION. Start from the view holding the population asked about (policies and premium: the policy loss ratio view), LEFT JOIN the other CTE and COALESCE missing counts and amounts to 0."
+comment: "Marine cargo claim losses at claim x currency x interest-section grain (published claim_loss), as at the valuation date. Paid, outstanding (case reserve) and incurred in original currency and in USD at the ECLIPSE rate on or before the valuation date. Incurred is paid plus case reserve; no IBNR. Recoveries are recorded as 0 today, so net equals gross until recoveries are loaded. Conveyance is not available in any source and is left out (Gate 1 decision conveyance_source). Use this view for claim-level incurred, paid, outstanding, general average and claim counts by underwriting year, client, section or currency, also when no premium is asked; the policy loss ratio view is for premium and premium-based ratios. Shares and ratios are 0-1 fractions; never multiply them by 100. Never JOIN two metric views and call MEASURE across them: aggregate each view by the shared key (Underwriting Year, Client ID, Policy Number or Valuation Date) in its own CTE, then join the CTEs so each view's value is its own column on one row per key, not a UNION. Start from the view holding the population asked about (policies and premium: the policy loss ratio view) and LEFT JOIN the other CTE. COALESCE to 0 only counts and the measures whose own comment says so, and only for keys missing from the joined CTE; leave other missing amounts, averages and ratios NULL. In a single-view query never wrap a measure in COALESCE: a year or filter with no data returns NULL. Return only the columns the question asks for: 'how does X compare with Y' means X and Y side by side, with no computed ratio or difference unless the question asks for one. When the question also asks how many policies, include Policy Count from the policy loss ratio view."
 
 source: ${source_catalog}.${source_schema}.claim_loss
 
@@ -81,7 +81,7 @@ dimensions:
       - status
   - name: Original Currency
     expr: source.currency_code
-    comment: "Currency the claim amounts are recorded in (USD, GBP, EUR). Group by it before reading original-currency measures"
+    comment: "Currency the claim amounts are recorded in (USD, GBP, EUR). Group by it before reading original-currency measures. When asked which currencies the claims are in next to the premium currency, return one row per claim Original Currency with its Claim Count, joined to the policy loss ratio view's Premium Currency and Policy Count"
     synonyms:
       - currency
       - claim currency
@@ -97,7 +97,7 @@ dimensions:
       date_format: year_month_day
   - name: FX Rate Type
     expr: source.fx_rate_type
-    comment: "Rate type used for USD conversion (ECLIPSE, the claims system rate; Gate 1 decision fx_rate_type). The currency premium is charged in is Premium Currency in the policy loss ratio view"
+    comment: "Rate type used for USD conversion (ECLIPSE, the claims system rate; Gate 1 decision fx_rate_type). The currency premium is charged in is Premium Currency in the policy loss ratio view; when both are asked, answer per claim Original Currency (see Original Currency)"
   - name: FX Rate Date
     expr: source.fx_rate_date
     comment: "Effective date of the USD conversion rate: the latest rate on or before the valuation date"
@@ -189,7 +189,7 @@ measures:
       currency_code: USD
   - name: Outstanding Loss (USD)
     expr: SUM(source.outstanding_usd)
-    comment: "Outstanding claim and fees (case reserve) in USD at the valuation-date rate. A client or year with no claims has 0 case reserve: COALESCE to 0 after joining another view"
+    comment: "Outstanding claim and fees (case reserve) in USD at the valuation-date rate. Next to another view's figures, a client or year with no claims has 0 case reserve: COALESCE to 0 after the LEFT JOIN. In a single-view query do not COALESCE: a year with no data returns NULL"
     synonyms:
       - outstanding USD
       - case reserve USD
@@ -222,7 +222,7 @@ measures:
       currency_code: USD
   - name: Gross Incurred Loss excl General Average (USD)
     expr: SUM(source.incurred_gross_usd) FILTER (WHERE NOT source.is_general_average)
-    comment: "Gross incurred in USD for the cargo and expenses sections only (general average excluded). Answers 'incurred leaving out general average' by underwriting year from this view"
+    comment: "Gross incurred in USD for the cargo and expenses sections only (general average excluded). Answers 'incurred leaving out general average' by underwriting year from this view. Next to another view's figures, a year with no claims stays NULL (do not COALESCE)"
     synonyms:
       - incurred ex GA
       - particular average incurred
@@ -248,7 +248,7 @@ measures:
       currency_code: USD
   - name: Average Gross Incurred per Claim (USD)
     expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Claim Count`), 0)
-    comment: "Gross incurred USD divided by the number of distinct claims (claim severity)"
+    comment: "Gross incurred USD divided by the number of distinct claims (claim severity). A year or filter with no claims has no severity: return NULL, never COALESCE it to 0"
     synonyms:
       - severity
       - average claim size

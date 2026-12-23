@@ -2,7 +2,7 @@
 # Client-statement grain claim totals. One source row = one client, underwriting year and currency
 # from the published claim_loss_by_client_year_currency table, reconciled to the client incurred claims statement.
 version: 1.1
-comment: "Marine cargo claim totals at the client statement grain (client x underwriting year x currency, published claim_loss_by_client_year_currency), in original currency only. This table reproduces the authoritative client incurred claims statement within tolerance on every key (accepted at Gate 1 and Gate 2). Use it to answer client statement questions; use the claims view for USD and interest-section breakdowns. Statement incurred reconciles to the claims view Gross Incurred Loss (Original Currency), gross and not net. Shares of statement incurred (outstanding share, paid share) are 0-1 fractions; never multiply them by 100. Never JOIN two metric views and call MEASURE across them: aggregate each view by the shared key (Client ID, Underwriting Year, Original Currency) in its own CTE, then join the CTEs so each view's value is its own column on one row per key, and COALESCE missing amounts to 0."
+comment: "Marine cargo claim totals at the client statement grain (client x underwriting year x currency, published claim_loss_by_client_year_currency), in original currency only. This table reproduces the authoritative client incurred claims statement within tolerance on every key (accepted at Gate 1 and Gate 2). Use it to answer client statement questions; use the claims view for USD and interest-section breakdowns. Statement incurred reconciles to the claims view Gross Incurred Loss (Original Currency), gross and not net. Shares of statement incurred (outstanding share, paid share) are 0-1 fractions; never multiply them by 100. Never JOIN two metric views and call MEASURE across them: aggregate each view by the shared key (Client ID, Underwriting Year, Original Currency) in its own CTE, then join the CTEs so each view's value is its own column on one row per key. In a single-view query never wrap a measure in COALESCE: a year or filter with no data returns NULL. Return only the columns the question asks for: 'how does X compare with Y' means X and Y side by side, with no computed ratio or difference unless the question asks for one."
 
 source: ${source_catalog}.${source_schema}.claim_loss_by_client_year_currency
 
@@ -30,7 +30,7 @@ dimensions:
       - insured
   - name: Underwriting Year
     expr: source.underwriting_year
-    comment: "Year of policy inception. For the change between two named years, return one row with the later year's value minus the earlier year's value, not one row per year"
+    comment: "Year of policy inception. For the change between two named years, return one row with the later year's value minus the earlier year's value, not one row per year. For a statement total of one named year, when no currency is asked, filter on the year and return one aggregated value without grouping by Original Currency (a year with no statement rows returns one NULL row); group by Original Currency only when the question asks per currency"
     synonyms:
       - UW year
       - year of account
