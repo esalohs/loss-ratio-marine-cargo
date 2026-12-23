@@ -5,61 +5,139 @@ build_run_id: '860954589205547'
 created: '2026-12-23'
 readme: README.md
 questions:
-- id: confirm_benchmark_fixes
+- id: confirm_benchmark_a_050
   type: finding
-  question: The 4 benchmark expectations (a-050, b-112, b-121, x-035) were corrected.
-    The questions still fail because the agent gives different answers. Accept the
-    corrected expectations?
-  context: Benchmark defects fixed in round 1. The expectations are now correct, but
-    tuning accuracy is unchanged (96.1%). These questions are genuine failures, not
-    defects.
-  finding: The 4 benchmark expectations were rewritten. a-050 counts the intersection
-    (221), b-112 returns Client ID with Client Name, b-121 returns the valuation date
-    only, x-035 counts keys off by more than one unit (0). All expected SQL ran SUCCEEDED.
-    The agent still fails them.
+  question: benchmark_a_050 was done as asked (Rewrite the a-050 expected SQL to count distinct claims that have
+    all three sections (or reword the question to ask for a count per section), then regrade). Accept this change?
+  context: 'Gate 3 round 1 request benchmark_a_050 (benchmark): done in rework round 1.'
+  finding: docs/tuning/benchmark/group_a.yml a-050 expected_sql now counts distinct claims having all three interest
+    sections (question unchanged); ran read-only on 2026-12-23 = 221, matching COUNT of claim_loss claims with 3
+    distinct interests (221). Session 29, docs/rework/round-1/results.md.
   evidence: README.md#changes-applied-wave-r1-session-29
   affects:
   - docs/tuning/benchmark/group_a.yml
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: Accept the benchmark change for benchmark_a_050.
+    fix:
+      kind: benchmark
+      description: Change benchmark_a_050 again (say what under other_changes).
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+- id: confirm_benchmark_b_112
+  type: finding
+  question: benchmark_b_112 was done as asked (Change the b-112 expected SQL to return Client ID with Client Name,
+    as x-009 does, then regrade). Accept this change?
+  context: 'Gate 3 round 1 request benchmark_b_112 (benchmark): done in rework round 1.'
+  finding: docs/tuning/benchmark/group_b.yml b-112 expected_sql returns Client ID with Client Name (Client ID breaks
+    premium ties), as x-009 does; ran read-only on 2026-12-23, 10 rows. Session 29, docs/rework/round-1/results.md.
+  evidence: README.md#changes-applied-wave-r1-session-29
+  affects:
   - docs/tuning/benchmark/group_b.yml
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: Accept the benchmark change for benchmark_b_112.
+    fix:
+      kind: benchmark
+      description: Change benchmark_b_112 again (say what under other_changes).
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+- id: confirm_benchmark_b_121
+  type: finding
+  question: benchmark_b_121 was done as asked (Remove Policy Count from the b-121 expected SQL so it returns the
+    valuation date only, then regrade). Accept this change?
+  context: 'Gate 3 round 1 request benchmark_b_121 (benchmark): done in rework round 1.'
+  finding: docs/tuning/benchmark/group_b.yml b-121 expected_sql returns the valuation date only (Policy Count removed);
+    ran read-only on 2026-12-23, one row 2026-12-20. Session 29, docs/rework/round-1/results.md.
+  evidence: README.md#changes-applied-wave-r1-session-29
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: Accept the benchmark change for benchmark_b_121.
+    fix:
+      kind: benchmark
+      description: Change benchmark_b_121 again (say what under other_changes).
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+- id: confirm_benchmark_x_035
+  type: finding
+  question: benchmark_x_035 was done as asked (Rewrite x-035 so its expected result is not empty (for example ask
+    for the number of keys off by more than one unit, expected 0), then regrade). Accept this change?
+  context: 'Gate 3 round 1 request benchmark_x_035 (benchmark): done in rework round 1.'
+  finding: docs/tuning/benchmark/cross_view.yml x-035 question and expected_sql now ask for the number of client,
+    year and currency keys off by more than one unit (as the request allows); ran read-only on 2026-12-23, one row
+    = 0, so the expected result is no longer empty. Session 29, docs/rework/round-1/results.md.
+  evidence: README.md#changes-applied-wave-r1-session-29
+  affects:
   - docs/tuning/benchmark/cross_view.yml
   recommended: accept
   answer: null
   changes:
     accept:
       kind: none
-      description: Accept the corrected expectations. The 4 questions remain genuine
-        failures for future tuning.
+      description: Accept the benchmark change for benchmark_x_035.
     fix:
       kind: benchmark
-      description: Further adjust the expectations (describe what to change under
-        other_changes).
+      description: Change benchmark_x_035 again (say what under other_changes).
       targets:
-      - docs/tuning/benchmark/
-- id: confirm_metric_view_fixes
+      - docs/tuning/benchmark/cross_view.yml
+- id: confirm_report_r3_t06_clients_no_claims
   type: finding
-  question: The Clients Without Claims measure and FX Rate to USD dimension were added.
-    Report turns r3_t06 and r4_t02 now pass. Accept these metric view changes?
-  context: Metric view changes from round 1. Report simulation improved 90.6% to
-    96.9%.
-  finding: Clients Without Claims (policy_loss_ratio) returns 1. FX Rate to USD (claims)
-    returns EUR 1.09, GBP 1.27, USD 1.00. Both report turns now pass. One benchmark
-    regression. a-023 now fails because the FX Rate to USD dimension causes the agent
-    to group by currency when asked for the single rate date.
+  question: report_r3_t06_clients_no_claims was done as asked (Say in the Has Claims comment that the flag is per
+    policy, and add a client-level measure counting clients with no claims on any policy). Accept this change?
+  context: 'Gate 3 round 1 request report_r3_t06_clients_no_claims (metric_view): done in rework round 1.'
+  finding: mv_marine_cargo_loss_ratio_policy_loss_ratio.yml - Has Claims comment says the flag is per policy; new
+    measure Clients Without Claims = COUNT(DISTINCT client_party_id) - COUNT(DISTINCT client_party_id) FILTER (WHERE
+    claim_count > 0). Same expression on published policy_loss_ratio returns 1 (expected 1). mv_yaml validate 0
+    errors; manifest.json rebuilt unchanged. Takes effect after redeploy (wave r2). Session 29.
   evidence: README.md#scores-before-and-after
   affects:
   - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+  recommended: accept
+  answer: null
+  changes:
+    accept:
+      kind: none
+      description: Accept the metric_view change for report_r3_t06_clients_no_claims.
+    fix:
+      kind: metric_view
+      description: Change report_r3_t06_clients_no_claims again (say what under other_changes).
+      targets:
+      - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_policy_loss_ratio.yml
+- id: confirm_report_r4_t02_fx_rates
+  type: finding
+  question: report_r4_t02_fx_rates was done as asked (Add the FX rate to USD used for the USD amounts as a dimension
+    of the claims metric view, with a comment naming the rate type and rate date). Accept this change?
+  context: 'Gate 3 round 1 request report_r4_t02_fx_rates (metric_view): done in rework round 1.'
+  finding: mv_marine_cargo_loss_ratio_claims.yml - new dimension FX Rate to USD (source.fx_rate_to_usd, already
+    in published claim_loss, no pipeline change) with a comment naming rate type ECLIPSE and the rate date (FX Rate
+    Date, latest rate on or before the valuation date). Published data - EUR 1.09, GBP 1.27, USD 1.00, all ECLIPSE
+    at 2026-11-30; paid x rate = paid_usd on every row. mv_yaml validate 0 errors. Takes effect after redeploy (wave
+    r2). Session 29.
+  evidence: README.md#scores-before-and-after
+  affects:
   - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
   recommended: accept
   answer: null
   changes:
     accept:
       kind: none
-      description: Accept the metric view changes and the a-023 regression.
+      description: Accept the metric_view change for report_r4_t02_fx_rates.
     fix:
       kind: metric_view
-      description: Adjust the metric view changes (describe what to change under other_changes).
+      description: Change report_r4_t02_fx_rates again (say what under other_changes).
       targets:
-      - ontology-metric-views/metric_views/marine_cargo_loss_ratio/
+      - ontology-metric-views/metric_views/marine_cargo_loss_ratio/mv_marine_cargo_loss_ratio_claims.yml
 - id: confirm_regressions
   type: finding
   question: One benchmark regression (a-023) and zero report regressions. Accept?

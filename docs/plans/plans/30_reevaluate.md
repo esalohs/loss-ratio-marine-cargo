@@ -21,6 +21,7 @@ After session 29 changed the files, put the changes live, measure them against r
    * If `decisions.needs_full_round(before_pct, after_pct, newly_failing_reports, regression_pp)` is true: write the full Gate 3 package as plan 27 does.
    * Otherwise a short confirm sheet: one `finding` per request (the change, diff link, before and after, or the reason it was deferred or failed; options `accept` / `fix`, with a `changes` entry for `fix`), one `finding` listing the regressions, a `free_text` for anything else. A deferred non-additive `pipeline` request asks the owner to reopen Gate 2.
    * The README says the scores are build checks on development data, not client results. Validate the sheet with every answer `null`.
+   * Short sheet only: each round `<n>` request in `reviews/decisions.yaml` (status `requested`, source gate `acceptance`) gets its own finding, id `confirm_<request id>`. Do not group requests because they are the same kind: the owner answers each finding once. If the round `<n+1>` sheet already exists with one finding per request, keep its findings and update only the scores.
 
 ## Acceptance Criteria
 - [ ] Nothing deployed when no request was done.
@@ -28,6 +29,7 @@ After session 29 changed the files, put the changes live, measure them against r
 - [ ] Registration finished SUCCESS and every agent answered its probe after this run started.
 - [ ] Before and after scores and regressions are in `results.md`.
 - [ ] Round `<n+1>` validates with every answer `null`, short or full as `needs_full_round` decides.
+- [ ] A short sheet has one `finding` per request (no finding covers two requests) plus one regressions finding.
 
 ## Owned Paths
 - `docs/rework/**`, `docs/registration/**`, `docs/deployment/**`, `docs/pages/**`, `docs/evaluation/**`
