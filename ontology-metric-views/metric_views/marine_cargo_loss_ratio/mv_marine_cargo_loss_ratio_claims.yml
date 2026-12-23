@@ -1,0 +1,257 @@
+# subdomain: claims
+# Claim-section grain loss metrics for marine cargo. One source row = one claim, currency and interest section
+# (cargo, expenses, general average) from the published claim_loss table, valued as at the valuation date.
+version: 1.1
+comment: "Marine cargo claim losses at claim x currency x interest-section grain (published claim_loss), as at the valuation date. Paid, outstanding (case reserve) and incurred in original currency and in USD at the ECLIPSE rate on or before the valuation date. Incurred is paid plus case reserve; no IBNR. Recoveries are recorded as 0 today, so net equals gross until recoveries are loaded. Conveyance is not available in any source and is left out (Gate 1 decision conveyance_source)."
+
+source: ${source_catalog}.${source_schema}.claim_loss
+
+joins:
+  # verified: claim_loss -> dim_policy on policy_id = policy_id, orphan_rate 0.0
+  - name: policy
+    source: ${source_catalog}.${source_schema}.dim_policy
+    on: source.policy_id = policy.policy_id
+    cardinality: many_to_one
+    rely:
+      at_most_one_match: true
+  # verified: claim_loss -> dim_client on client_party_id = client_party_id, orphan_rate 0.0
+  - name: client
+    source: ${source_catalog}.${source_schema}.dim_client
+    on: source.client_party_id = client.client_party_id
+    cardinality: many_to_one
+    rely:
+      at_most_one_match: true
+
+dimensions:
+  - name: Underwriting Year
+    expr: source.underwriting_year
+    comment: "Year of policy inception; all premium and claims of a policy belong to the year it was written (Gate 1 decision underwriting_year_definition)"
+    synonyms:
+      - UW year
+      - year of account
+      - policy year
+  - name: Client ID
+    expr: source.client_party_id
+    comment: "Local client party identifier, the grain of the client statement (Gate 1 decision client_grain). Not the global client group"
+    synonyms:
+      - client party id
+      - local party id
+  - name: Client Name
+    expr: client.client_name
+    comment: "Name of the local client party"
+    synonyms:
+      - client
+      - insured
+      - assured
+  - name: Is Broker Office
+    expr: client.is_broker_office
+    comment: "True when the client party is a broker office rather than an end client"
+  - name: Policy Number
+    expr: policy.policy_number
+    comment: "Policy number of the policy the claim attaches to"
+    synonyms:
+      - policy
+  - name: Policy Inception Date
+    expr: policy.inception
+    comment: "Inception date of the policy the claim attaches to"
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Claim ID
+    expr: source.claim_id
+    comment: "Claim identifier; one claim can have several currency and interest-section rows"
+    synonyms:
+      - claim number
+  - name: Interest Section
+    expr: source.interest
+    comment: "Section of the cargo claim: cargo, expenses or general average"
+    synonyms:
+      - interest
+      - claim section
+  - name: Is General Average
+    expr: source.is_general_average
+    comment: "True for the general average section of a claim. General average is tracked as its own population because it takes years to adjust (Gate 1 decision general_average_split)"
+    synonyms:
+      - GA
+      - general average flag
+  - name: Claim Status
+    expr: source.claim_status_code
+    comment: "Claim status: Open or Closed"
+    synonyms:
+      - status
+  - name: Original Currency
+    expr: source.currency_code
+    comment: "Currency the claim amounts are recorded in (USD, GBP, EUR). Group by it before reading original-currency measures"
+    synonyms:
+      - currency
+      - claim currency
+      - settlement currency
+  - name: Valuation Date
+    expr: source.valuation_date
+    comment: "As-at date of the claim balances"
+    synonyms:
+      - as at date
+      - as of date
+    format:
+      type: date
+      date_format: year_month_day
+  - name: FX Rate Type
+    expr: source.fx_rate_type
+    comment: "Rate type used for USD conversion (ECLIPSE, the claims system rate; Gate 1 decision fx_rate_type)"
+  - name: FX Rate Date
+    expr: source.fx_rate_date
+    comment: "Effective date of the USD conversion rate: the latest rate on or before the valuation date"
+    format:
+      type: date
+      date_format: year_month_day
+
+measures:
+  - name: Claim Count
+    expr: COUNT(DISTINCT source.claim_id)
+    comment: "Number of distinct claims (per claim basis; a claim with several currencies or sections counts once)"
+    synonyms:
+      - number of claims
+      - claims
+  - name: Open Claim Count
+    expr: COUNT(DISTINCT source.claim_id) FILTER (WHERE source.claim_status_code = 'Open')
+    comment: "Number of distinct claims with status Open"
+    synonyms:
+      - open claims
+  - name: General Average Claim Count
+    expr: COUNT(DISTINCT source.claim_id) FILTER (WHERE source.is_general_average AND source.incurred_gross <> 0)
+    comment: "Number of distinct claims with a non-zero general average section"
+    synonyms:
+      - GA claim count
+  - name: Paid Loss (Original Currency)
+    expr: SUM(source.paid)
+    comment: "Paid indemnity and fees in the claim's original currency. Only meaningful when grouped by Original Currency; do not add across currencies"
+    synonyms:
+      - paid
+      - paid claims
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Outstanding Loss (Original Currency)
+    expr: SUM(source.outstanding)
+    comment: "Outstanding claim and fees (case reserve) at the valuation date, original currency. Only meaningful when grouped by Original Currency"
+    synonyms:
+      - outstanding
+      - case reserve
+      - reserve
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Gross Incurred Loss (Original Currency)
+    expr: SUM(source.incurred_gross)
+    comment: "Paid plus outstanding before recoveries, original currency; no IBNR. Only meaningful when grouped by Original Currency"
+    synonyms:
+      - incurred
+      - gross incurred
+      - incurred claims
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Recoveries (Original Currency)
+    expr: SUM(source.recoveries)
+    comment: "Salvage, subrogation and other recoveries, original currency. Recorded as 0 today (no recovery data yet)"
+    synonyms:
+      - salvage and subrogation
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Net Incurred Loss (Original Currency)
+    expr: SUM(source.incurred_net)
+    comment: "Gross incurred minus recoveries, original currency (Gate 1 decision net_of_recoveries). Equals gross today because recoveries are 0"
+    synonyms:
+      - net incurred
+      - incurred net of recoveries
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Paid Loss (USD)
+    expr: SUM(source.paid_usd)
+    comment: "Paid indemnity and fees in USD at the ECLIPSE rate on or before the valuation date"
+    synonyms:
+      - paid USD
+      - paid claims USD
+    format:
+      type: currency
+      currency_code: USD
+  - name: Outstanding Loss (USD)
+    expr: SUM(source.outstanding_usd)
+    comment: "Outstanding claim and fees (case reserve) in USD at the valuation-date rate"
+    synonyms:
+      - outstanding USD
+      - case reserve USD
+    format:
+      type: currency
+      currency_code: USD
+  - name: Gross Incurred Loss (USD)
+    expr: SUM(source.incurred_gross_usd)
+    comment: "Paid plus outstanding before recoveries, USD at the valuation-date rate; no IBNR. All interest sections, general average included"
+    synonyms:
+      - incurred USD
+      - gross incurred USD
+      - incurred claims
+    format:
+      type: currency
+      currency_code: USD
+  - name: Recoveries (USD)
+    expr: SUM(source.recoveries_usd)
+    comment: "Recoveries in USD. Recorded as 0 today"
+    format:
+      type: currency
+      currency_code: USD
+  - name: Net Incurred Loss (USD)
+    expr: SUM(source.incurred_net_usd)
+    comment: "Gross incurred minus recoveries, USD. Equals gross today because recoveries are 0"
+    synonyms:
+      - net incurred USD
+    format:
+      type: currency
+      currency_code: USD
+  - name: Gross Incurred Loss excl General Average (USD)
+    expr: SUM(source.incurred_gross_usd) FILTER (WHERE NOT source.is_general_average)
+    comment: "Gross incurred in USD for the cargo and expenses sections only (general average excluded)"
+    synonyms:
+      - incurred ex GA
+      - particular average incurred
+    format:
+      type: currency
+      currency_code: USD
+  - name: General Average Incurred (USD)
+    expr: SUM(source.incurred_gross_usd) FILTER (WHERE source.is_general_average)
+    comment: "Gross incurred in USD for the general average section only, tracked as its own long-developing population"
+    synonyms:
+      - GA incurred
+      - general average loss
+    format:
+      type: currency
+      currency_code: USD
+  - name: General Average Paid (USD)
+    expr: SUM(source.paid_usd) FILTER (WHERE source.is_general_average)
+    comment: "Paid in USD for the general average section only"
+    synonyms:
+      - GA paid
+    format:
+      type: currency
+      currency_code: USD
+  - name: Average Gross Incurred per Claim (USD)
+    expr: MEASURE(`Gross Incurred Loss (USD)`) / NULLIF(MEASURE(`Claim Count`), 0)
+    comment: "Gross incurred USD divided by the number of distinct claims (claim severity)"
+    synonyms:
+      - severity
+      - average claim size
+    format:
+      type: currency
+      currency_code: USD

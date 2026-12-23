@@ -1,0 +1,80 @@
+# subdomain: claims
+# Client-statement grain claim totals. One source row = one client, underwriting year and currency
+# from the published claim_loss_by_client_year_currency table, reconciled to the client incurred claims statement.
+version: 1.1
+comment: "Marine cargo claim totals at the client statement grain (client x underwriting year x currency, published claim_loss_by_client_year_currency), in original currency only. This table reproduces the authoritative client incurred claims statement within tolerance on every key (accepted at Gate 1 and Gate 2). Use it to answer client statement questions; use the claims view for USD and interest-section breakdowns."
+
+source: ${source_catalog}.${source_schema}.claim_loss_by_client_year_currency
+
+joins:
+  # verified: claim_loss_by_client_year_currency -> dim_client on client_party_id = client_party_id, orphan_rate 0.0
+  - name: client
+    source: ${source_catalog}.${source_schema}.dim_client
+    on: source.client_party_id = client.client_party_id
+    cardinality: many_to_one
+    rely:
+      at_most_one_match: true
+
+dimensions:
+  - name: Client ID
+    expr: source.client_party_id
+    comment: "Local client party identifier as listed on the client statement"
+    synonyms:
+      - client party id
+      - statement client id
+  - name: Client Name
+    expr: client.client_name
+    comment: "Name of the local client party"
+    synonyms:
+      - client
+      - insured
+  - name: Underwriting Year
+    expr: source.underwriting_year
+    comment: "Year of policy inception"
+    synonyms:
+      - UW year
+      - year of account
+  - name: Original Currency
+    expr: source.currency_code
+    comment: "Currency of the statement amounts (USD, GBP, EUR). Group by it before reading the amounts"
+    synonyms:
+      - currency
+
+measures:
+  - name: Statement Incurred (Original Currency)
+    expr: SUM(source.incurred)
+    comment: "Incurred claims (paid plus outstanding) in original currency, on the client statement basis. Only meaningful when grouped by Original Currency"
+    synonyms:
+      - client statement incurred
+      - incurred claims
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Statement Paid (Original Currency)
+    expr: SUM(source.paid)
+    comment: "Paid claims in original currency, on the client statement basis. Only meaningful when grouped by Original Currency"
+    synonyms:
+      - client statement paid
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Statement Outstanding (Original Currency)
+    expr: SUM(source.outstanding)
+    comment: "Outstanding claims (case reserve) in original currency, on the client statement basis. Only meaningful when grouped by Original Currency"
+    synonyms:
+      - client statement outstanding
+      - reserve
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Statement Claim Count
+    expr: SUM(source.claim_count)
+    comment: "Number of claims per client, year and currency row. A claim recorded in two currencies counts once per currency, so totals across currencies can exceed the distinct claim count"
+    synonyms:
+      - number of claims on statement
