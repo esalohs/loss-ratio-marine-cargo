@@ -2,6 +2,7 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-25 | wave d5 | 24 | [Author the transform and published pipeline](2026-12-25_wd5-24-pipeline-authoring.md) | edit | pass
 * 2026-12-25 | wave d4 | G1 | [Record Gate 1 answers (round 2 recorded)](2026-12-25_wd4-G1-record-gate1-round2-recorded.md) | edit | pass
 * 2026-12-25 | wave d4 | G1 | [Record Gate 1 answers (round 2)](2026-12-25_wd4-G1-record-gate1-round2.md) | edit | blocked
 * 2026-12-25 | wave d3 | 23 | [Design and Gate 1 review package, round 2](2026-12-25_wd3-23-design-round-2.md) | edit | pass

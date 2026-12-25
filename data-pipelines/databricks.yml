@@ -1,0 +1,64 @@
+# Data engineering pipeline bundle for loss_ratio_marine_cargo (session 24, wave d5).
+#
+# One Lakeflow Spark Declarative Pipeline (resource key de_pipeline) builds the
+# transform tables (default catalog/schema of the pipeline) and the published
+# tables (fully qualified names in the published schema) of
+# docs/design/pipeline_design.md.
+#
+# No workspace host, user names or real catalog values live in this file. Put
+# real values in the gitignored .databricks/bundle/<target>/variable-overrides.json
+# (see README.md).
+bundle:
+  # Project-specific: the bundle name sets the deployment root and state.
+  name: "loss_ratio_marine_cargo-data-pipelines"
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Destination catalog of the transform and published schemas
+  transform_schema:
+    description: Transform schema (before schema_prefix). It already exists and is never a bundle resource
+    default: marine_cargo_transform
+  published_schema:
+    description: Published schema (before the development-mode prefix). Build targets declare it as the published_schema resource; in prd it must already exist
+    default: marine_cargo_published
+  schema_prefix:
+    description: Prefix put in front of transform_schema; dev sets dev_<short user name>_ (the prefix development mode gives the published_schema resource)
+    default: ""
+  source_catalog:
+    description: Catalog of the source tables
+  source_raw_schema:
+    description: Source schema holding pas_policy, client_party and fx_rates
+    default: raw
+  source_published_schema:
+    description: Source schema holding claim_policy, loss_claims and loss_claims_financial_detail
+    default: published
+
+targets:
+  dev:
+    mode: development
+    default: true
+    # Placeholders; real values go in .databricks/bundle/dev/variable-overrides.json.
+    variables:
+      catalog: main
+      source_catalog: samples
+      schema_prefix: dev_${workspace.current_user.short_name}_
+    resources:
+      schemas:
+        # Build targets only: development mode names it dev_<short user name>_<published_schema>.
+        published_schema:
+          catalog_name: ${var.catalog}
+          name: ${var.published_schema}
+          comment: Published loss ratio tables of loss_ratio_marine_cargo (written by de_pipeline)
+      pipelines:
+        de_pipeline:
+          configuration:
+            published_schema: ${resources.schemas.published_schema.name}
+
+  prd:
+    mode: production
+    workspace:
+      root_path: /Workspace/.bundle/${bundle.name}/${bundle.target}
+    # No schemas resource: the platform team's published schema must already exist.
