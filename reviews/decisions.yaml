@@ -1,0 +1,353 @@
+# Decision ledger (decisions.schema.json). Append only; written by the build.
+# Round 1 of Gate 1 recorded by session 23 (wave d3, run 387068054440848): round 1 was approved with a change request, so G1 did not record it.
+version: 1
+decisions:
+- id: source_table_scope
+  question: Which source tables should the pipeline read?
+  answer:
+  - crb_we_di_dev.raw.pas_policy
+  - crb_we_di_dev.published.claim_policy
+  - crb_we_di_dev.published.loss_claims
+  - crb_we_di_dev.published.loss_claims_financial_detail
+  - crb_we_di_dev.raw.client_party
+  - crb_we_di_dev.raw.fx_rates
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - pipeline_design
+  - t_policy
+  - t_claim
+  - t_claim_financial
+  - t_fx_rate
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: exclusion_rules
+  question: Which records should be removed from the loss ratio and listed as excluded?
+  answer:
+  - claims with no matching policy
+  - inconsistent claims
+  - inconsistent financial rows
+  - non-current participations
+  - financial rows with missing currency
+  - rows with no FX rate
+  - policies with an invalid policy period
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_policy
+  - t_claim
+  - t_claim_financial
+  - excluded_records
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: class_of_business_rows
+  question: The data holds only cargo. How should hull and machinery and marine liability appear?
+  answer: cargo_only
+  note: The source holds no hull and machinery or marine liability business; the table comment must say so, since the request names all three classes.
+  rationale: The source holds no hull and machinery or marine liability business; the table comment must say so, since the request names all three classes.
+  depends_on:
+  - all policies and claims are cargo
+  - no hull and machinery or marine liability business is recorded
+  scope: line_of_business
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - loss_ratio_by_year_class
+  - policy_loss_ratio
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: earned_premium_basis
+  question: Which premium is the loss ratio denominator?
+  answer: pro_rata_daily_earned
+  rationale: The domain context defines the ratio on earned premium; only the current underwriting year is partly earned.
+  depends_on:
+  - only written premium is recorded
+  - policies are annual terms
+  scope: general
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_policy
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: valuation_date
+  question: To which date is premium earned?
+  answer: claims_valuation_date
+  note: The domain context left the valuation date as a placeholder ([date]), not today. Earning to the claims valuation date keeps premium, claims and the control on the same date and makes the ratio repeatable between runs.
+  rationale: The domain context left the valuation date as a placeholder ([date]), not today. Earning to the claims valuation date keeps premium, claims and the control on the same date and makes the ratio repeatable between runs.
+  depends_on:
+  - claims are valued a few days before the run
+  scope: project
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_policy
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: requested
+  change:
+    kind: pipeline
+    description: Earn premium to the claims valuation date carried on the financial rows instead of the run date.
+    targets:
+    - t_policy
+    additive: false
+  resolution:
+    outcome: done
+    evidence: 'docs/design/pipeline_design.md: t_policy.valuation_date = max(valued_as_of) of the current claims financial rows (2026-12-20), expectations valuation_date_present and financial_valued_at_valuation_date, expected results recomputed; reviews/gate1-design/round-2/README.md#valuation-date'
+    round: 2
+    wave: d3
+- id: voyage_and_declaration_data
+  question: Can voyage dates and open-cover declarations be provided?
+  answer: proceed_without
+  note: Every policy in the source is an annual term; earn all policies pro rata by day. Revisit if voyage or open-cover business is added.
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_policy
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: fx_rate_type
+  question: Which FX rate type converts claims to USD?
+  answer: eclipse
+  rationale: ECLIPSE is the rate the existing report uses and is documented as the report default; it gives one fixed rate per currency as asked.
+  depends_on:
+  - claims are in USD, GBP and EUR
+  - each rate type has one constant rate per currency
+  scope: line_of_business
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_fx_rate
+  - t_claim_financial
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: ace_treatment
+  question: Are allocated claims expenses already inside paid and outstanding?
+  answer: already_in_totals
+  rationale: Paid plus outstanding equals incurred on every row and this reproduces the control exactly.
+  depends_on:
+  - paid and outstanding include claim expenses
+  scope: line_of_business
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_claim_financial
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: recoveries_display
+  question: How should recoveries show when every recovery is zero?
+  answer: show_zero
+  rationale: The source records recoveries and they are zero; zero keeps incurred = paid + outstanding - recoveries additive.
+  depends_on:
+  - recoveries are recorded and all zero
+  scope: project
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: underwriting_year_basis
+  question: Which date gives a claim and its premium their underwriting year?
+  answer: policy_inception_year
+  rationale: Stated in the domain context, keeps claims and premium on one basis, and reproduces every control key.
+  depends_on: []
+  scope: general
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_policy
+  - t_claim
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: immature_years
+  question: Which recent underwriting years are marked immature?
+  answer: latest_two_years
+  rationale: Cargo claims mostly report within about 24 months of inception.
+  depends_on:
+  - claims are mostly reported within two years
+  scope: line_of_business
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: loss_date_outside_period
+  question: Should claims with a loss date outside the policy period stay in the ratio?
+  answer: keep_and_flag
+  rationale: The domain context says flag, not exclude; a bad loss date does not mean the claim is not on the policy.
+  depends_on: []
+  scope: general
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_claim
+  - excluded_records
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: claim_count_basis
+  question: Which claims count in the claim count?
+  answer: all_claims
+  rationale: Every reported claim is a claim event; a nil claim still shows claim frequency.
+  depends_on: []
+  scope: general
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: global_party_id_fan_out
+  question: One global client id covers two parties; the design keys clients on the party id only.
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_claim
+  - claim_financials
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+- id: precedent_seed_cargo_demo_currency_conversion
+  question: 'Precedent from seed_cargo_demo: convert currencies at month-end rates. Carry it over?'
+  answer: change
+  note: This project converts at one fixed rate per currency (ECLIPSE rate type), not month-end rates.
+  rationale: This project converts at one fixed rate per currency (ECLIPSE rate type), not month-end rates.
+  depends_on:
+  - policies and claims are in several currencies
+  scope: general
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_fx_rate
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+  precedent:
+    project: seed_cargo_demo
+    decision_id: currency_conversion
+- id: precedent_seed_cargo_demo_ibnr_excluded
+  question: 'Precedent from seed_cargo_demo: exclude IBNR (paid plus case reserves only). Carry it over?'
+  answer: carry_over
+  note: Confirmed for marine cargo; the domain context also excludes IBNR.
+  rationale: Confirmed for marine cargo; the domain context also excludes IBNR.
+  depends_on:
+  - claims data has no IBNR amounts
+  scope: line_of_business
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_claim_financial
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+  precedent:
+    project: seed_cargo_demo
+    decision_id: ibnr_excluded
+- id: precedents_carry_over
+  question: Carry over these precedents that agree with this project?
+  answer:
+  - seed_cargo_demo/earned_premium_denominator
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_policy
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+  precedent:
+    project: seed_cargo_demo
+    decision_id: earned_premium_denominator
+- id: precedents_not_applicable
+  question: Record these precedents as not applying to this project?
+  answer:
+  - seed_cargo_demo/net_of_reinsurance
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects: []
+  source:
+    kind: review
+    gate: design
+    round: 1
+    file: reviews/gate1-design/round-1/questions.yaml
+  status: current
+  precedent:
+    project: seed_cargo_demo
+    decision_id: net_of_reinsurance

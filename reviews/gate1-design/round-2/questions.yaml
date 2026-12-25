@@ -1,0 +1,123 @@
+# Gate 1 (design), round 2. Answer every question, set sign_off, commit, push, then run wtw-agentic-de continue.
+version: 1
+gate: design
+round: 2
+created: '2026-12-25'
+readme: README.md
+build_run_id: '387068054440848'
+questions:
+- id: source_table_scope
+  type: confirm_list
+  question: Which source tables should the pipeline read?
+  context: 'Confirmed in round 1 (6 included, 9 excluded); asked again only because every Gate 1 round lists the table scope. Round 2 changes no source table: the valuation date is read from loss_claims_financial_detail, already included.'
+  evidence: README.md#source-table-scope
+  required: true
+  affects:
+  - pipeline_design
+  - t_policy
+  - t_claim
+  - t_claim_financial
+  - t_fx_rate
+  items:
+  - value: crb_we_di_dev.raw.pas_policy
+    recommended: include
+    reason: 'Only source of policy premium, inception and currency (round 1: include)'
+    answer: null
+  - value: crb_we_di_dev.published.claim_policy
+    recommended: include
+    reason: 'Links claims to PAS policies and keeps nil-claim policies (round 1: include)'
+    answer: null
+  - value: crb_we_di_dev.published.loss_claims
+    recommended: include
+    reason: 'Claim grain, client, status and loss date (round 1: include)'
+    answer: null
+  - value: crb_we_di_dev.published.loss_claims_financial_detail
+    recommended: include
+    reason: 'Paid, outstanding, recovered and incurred in native currency; reproduces the control (round 1: include)'
+    answer: null
+  - value: crb_we_di_dev.raw.client_party
+    recommended: include
+    reason: 'Client dimension; control client_id is the party id (round 1: include)'
+    answer: null
+  - value: crb_we_di_dev.raw.fx_rates
+    recommended: include
+    reason: 'Currency conversion to USD for totals (round 1: include)'
+    answer: null
+  - value: crb_we_di_dev.published.claims_stats_policy_summary
+    recommended: exclude
+    reason: 'Report output in USD at a fixed date; used only as a cross-check (round 1: exclude)'
+    answer: null
+  - value: crb_we_di_dev.published.claims_stats_claim_lines
+    recommended: exclude
+    reason: 'Report-shaped copy of the financials with no recoveries or claim id (round 1: exclude)'
+    answer: null
+  - value: crb_we_di_dev.published.contract_check_results
+    recommended: exclude
+    reason: 'Source pipeline check results; no business measures (round 1: exclude)'
+    answer: null
+  - value: crb_we_di_dev.published.test_results
+    recommended: exclude
+    reason: 'Source pipeline test evidence; no business measures (round 1: exclude)'
+    answer: null
+  - value: crb_we_di_dev.published.report_parse_results
+    recommended: exclude
+    reason: 'Cached document parse output; no business measures (round 1: exclude)'
+    answer: null
+  - value: crb_we_di_dev.raw.eclipse_loss
+    recommended: exclude
+    reason: 'Raw movements already cleaned into the published claims; its class (all Marine Cargo) and recoveries (all 0) add nothing today (round 1: exclude)'
+    answer: null
+  - value: crb_we_di_dev.transform.stg__eclipse_loss
+    recommended: exclude
+    reason: 'Staged copy the published layer is built from (round 1: exclude)'
+    answer: null
+  - value: crb_we_di_dev.transform.int__eclipse_claims_rebuilt
+    recommended: exclude
+    reason: 'Interest-level rebuild feeding the report tables; no recoveries (round 1: exclude)'
+    answer: null
+  - value: crb_we_di_dev.transform.int__eclipse_participations_rebuilt
+    recommended: exclude
+    reason: 'Same grain and rows as the curated financial detail (round 1: exclude)'
+    answer: null
+  changes:
+    exclude:
+      kind: pipeline
+      description: Remove the excluded source from the pipeline inputs and redesign the tables that read it.
+      targets:
+      - docs/design/pipeline_design.md
+      additive: false
+- id: valuation_date_rule
+  type: choice
+  question: Round 1 chose the claims valuation date. Should it follow the latest claims valuation or stay fixed at 2026-12-20?
+  context: All 447 current financial rows are valued 2026-12-20 today. The design takes the latest valuation date of the current claims rows, so premium moves forward when claims are revalued.
+  evidence: README.md#valuation-date
+  required: true
+  affects:
+  - t_policy
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  options:
+  - latest_claims_valuation
+  - fixed_date
+  recommended: latest_claims_valuation
+  rationale: Premium and claims stay on one date at every claims revaluation, and a rerun on the same claims data gives the same ratio.
+  depends_on:
+  - all current claim amounts carry one valuation date
+  scope: project
+  answer: null
+  changes:
+    latest_claims_valuation:
+      kind: none
+      description: No change; valuation date = latest valuation date of the current claims financial rows.
+      targets: []
+    fixed_date:
+      kind: pipeline
+      description: Use a fixed valuation date (2026-12-20, or the date in the note) as a pipeline parameter instead of reading it from the claims rows.
+      targets:
+      - t_policy
+      additive: false
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null

@@ -2,6 +2,7 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-25 | wave d3 | 23 | [Design and Gate 1 review package, round 2](2026-12-25_wd3-23-design-round-2.md) | edit | pass
 * 2026-12-25 | wave d4 | G1 | [Record Gate 1 answers](2026-12-25_wd4-G1-record-gate1.md) | edit | blocked
 * 2026-12-25 | wave d3 | 23 | [Design and Gate 1 review package](2026-12-25_wd3-23-design-package.md) | edit | pass
 * 2026-12-25 | wave d2 | 04 | [Deep EDA](2026-12-25_wd2-04-deep-eda.md) | edit | pass
