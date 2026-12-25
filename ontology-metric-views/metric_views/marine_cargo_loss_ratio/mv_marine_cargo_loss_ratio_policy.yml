@@ -45,7 +45,7 @@ dimensions:
       date_format: year_month_day
   - name: Is Immature
     expr: source.is_immature
-    comment: "True when the underwriting year is one of the latest two at the valuation date (claims still developing; 2025 and 2026 today). For one total over all developing years, filter WHERE `Is Immature` = true without grouping by Underwriting Year. To total paid and outstanding for the developing years, filter WHERE `Is Immature` = true; group by Underwriting Year only when the question asks per year. Use this column for filtering; to label years in output use Maturity Status"
+    comment: "True when the underwriting year is one of the latest two at the valuation date (claims still developing; 2025 and 2026 today). For one total over all developing years, filter WHERE `Is Immature` = true without grouping by Underwriting Year. To total paid and outstanding for all developing years, filter WHERE `Is Immature` = true and do NOT group by Underwriting Year unless the question says 'per year' or 'by year'. Use this column for filtering; to label years in output use Maturity Status"
   - name: Maturity Status
     expr: CASE WHEN source.is_immature THEN 'Immature' ELSE 'Mature' END
     comment: "'Immature' for the latest two underwriting years at the valuation date, else 'Mature'. Use this column to mark or label which years are immature in a listing"
@@ -71,7 +71,7 @@ measures:
       - number of policies
   - name: Policies With Claims
     expr: COUNT(1) FILTER (WHERE source.claim_count > 0)
-    comment: "Number of policies with at least one claim. Dividing this by Policy Count gives the fraction 0-1 of policies with at least one claim; do not multiply by 100 unless the question explicitly asks for a percentage value"
+    comment: "Number of policies with at least one claim. Fraction 0-1 of policies with at least one claim = this / Policy Count; never multiply by 100"
   - name: Nil Claim Policy Count
     expr: COUNT(1) FILTER (WHERE source.claim_count = 0)
     comment: "Number of policies with no claims (their premium stays in the loss ratio denominator)"
@@ -171,7 +171,7 @@ measures:
         places: 2
   - name: Paid Loss Ratio
     expr: CASE WHEN MEASURE(`Earned Premium`) > 0 THEN MEASURE(`Paid Losses`) / MEASURE(`Earned Premium`) END
-    comment: "Fraction 0-1 (not a percentage value): summed paid losses over summed earned premium. Null where earned premium is zero or less"
+    comment: "Fraction 0-1 (not a percentage value): summed paid losses over summed earned premium. Null where earned premium is zero or less. Fraction 0-1; do not multiply by 100"
     synonyms:
       - paid ratio
     format:

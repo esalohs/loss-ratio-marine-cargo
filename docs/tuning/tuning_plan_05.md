@@ -26,16 +26,16 @@ None.
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 1 | b-114, b-115 | Filter / edge | 1 comment | On `Rule`: append "Common codes: 'claim_policy_matched' = claim does not match a valid policy, 'claim_loss_date_in_period' = loss date outside the policy period, 'earned_premium_positive' = zero or negative earned premium. Always filter WHERE `Rule` = '<code>', never on Reason" | Rule-name filtering enforced | planned | |
-| 2 | a-049, x-028 | Filter / edge | 1 comment | On `Reason`: append "For listing exceptions with their reasons, group by Rule and Reason (and any other requested dimension) with Exception Record Count or Excluded Record Count; never filter on Reason text" | a-049 and x-028 group by Rule+Reason | planned | |
+| 1 | b-114, b-115 | Filter / edge | 1 comment | On `Rule`: append "Common codes: 'claim_policy_matched' = claim does not match a valid policy, 'claim_loss_date_in_period' = loss date outside the policy period, 'earned_premium_positive' = zero or negative earned premium. Always filter WHERE `Rule` = '<code>', never on Reason" | Rule-name filtering enforced | applied | b-115 fixed; b-114 still BAD (agent adds extra filter); a-049 still needs_review (empty table) |
+| 2 | a-049, x-028 | Filter / edge | 1 comment | On `Reason`: append "For listing exceptions with their reasons, group by Rule and Reason (and any other requested dimension) with Exception Record Count or Excluded Record Count; never filter on Reason text" | a-049 and x-028 group by Rule+Reason | applied | a-049 still needs_review (empty table); x-028 still BAD (cross-view issue) |
 
 ### mv_marine_cargo_loss_ratio_policy
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 3 | a-022 | Regression (x100) | 1 comment | On `Paid Loss Ratio`: append "Fraction 0-1; do not multiply by 100" | a-022 returns fraction | planned | |
-| 4 | b-032 | Regression (x100) | 1 comment | On `Policies With Claims`: append "Fraction 0-1 of policies with at least one claim = this / Policy Count; never multiply by 100" (reinforce) | b-032 returns fraction | planned | |
-| 5 | b-012 | Filter / edge | 1 comment | On `Is Immature`: replace last sentence with "To total paid and outstanding for all developing years, filter WHERE `Is Immature` = true and do NOT group by Underwriting Year unless the question says 'per year' or 'by year'" | b-012 returns one total row | planned | |
+| 3 | a-022 | Regression (x100) | 1 comment | On `Paid Loss Ratio`: append "Fraction 0-1; do not multiply by 100" | a-022 returns fraction | applied | a-022 fixed (was x100 regression) |
+| 4 | b-032 | Regression (x100) | 1 comment | On `Policies With Claims`: append "Fraction 0-1 of policies with at least one claim = this / Policy Count; never multiply by 100" (reinforce) | b-032 returns fraction | applied | b-032 fixed (was x100 regression) |
+| 5 | b-012 | Filter / edge | 1 comment | On `Is Immature`: replace last sentence with "To total paid and outstanding for all developing years, filter WHERE `Is Immature` = true and do NOT group by Underwriting Year unless the question says 'per year' or 'by year'" | b-012 returns one total row | applied | b-012 fixed |
 
 ### mv_marine_cargo_loss_ratio_claim_financials
 
@@ -45,7 +45,7 @@ No new actions: iteration 4 fixes held.
 
 | # | Question ids | Category | Ladder step | Change | Exhaustion record | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 6 | a-035 | Still failing (top-N) | 10 example SQL | Add one example SQL: question "For the single largest claim by incurred, what are its policy id and policy number?", sql "SELECT `Claim ID`, `Policy ID`, `Policy Number`, MEASURE(`Incurred Losses`) AS incurred_losses FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY incurred_losses DESC LIMIT 1" | see below | planned | |
+| 6 | a-035 | Still failing (top-N) | 10 example SQL | Add one example SQL: question "For the single largest claim by incurred, what are its policy id and policy number?", sql "SELECT `Claim ID`, `Policy ID`, `Policy Number`, MEASURE(`Incurred Losses`) AS incurred_losses FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY incurred_losses DESC LIMIT 1" | see below | reverted | Not applied: the ontology-tuning skill forbids example SQL for a single-view, single-measure question (a-035 uses one measure of claim_financials). The step-9 instruction from plan 04 stays; a-035 is left for the owner as a residual failure |
 
 Exhaustion record for action 6:
 

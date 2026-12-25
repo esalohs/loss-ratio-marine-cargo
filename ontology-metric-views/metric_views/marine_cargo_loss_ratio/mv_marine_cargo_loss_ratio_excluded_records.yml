@@ -27,7 +27,7 @@ dimensions:
       - UWY
   - name: Rule
     expr: source.rule
-    comment: "Data quality rule code that excluded or flagged the record. Filter on the Rule code, never on Reason text. Codes written by the pipeline: excluded = 'policy_period_valid' (policy has no inception date or expires before it incepts), 'policy_currency_present' (policy has no currency), 'policy_fx_rate_found' (no USD rate for the policy currency), 'class_of_business_not_cargo' (policy is not marine cargo), 'claim_policy_matched' (claim does not match a valid policy), 'claim_consistent' (claim marked inconsistent), 'financial_claim_matched' (financial row does not match a kept claim), 'financial_is_current' (financial row is not the current participation), 'financial_consistent' (financial row marked inconsistent), 'financial_currency_present' (financial row has no currency), 'financial_fx_rate_found' (no USD rate for the financial row currency); flagged = 'earned_premium_positive' (zero or negative earned premium), 'claim_loss_date_in_period' (loss date outside the policy period), 'claim_client_not_broker_office' (client is a broker office). To find the records or years hit by one rule, filter WHERE `Rule` = '<rule code>'"
+    comment: "Data quality rule code that excluded or flagged the record. Filter on the Rule code, never on Reason text. Codes written by the pipeline: excluded = 'policy_period_valid' (policy has no inception date or expires before it incepts), 'policy_currency_present' (policy has no currency), 'policy_fx_rate_found' (no USD rate for the policy currency), 'class_of_business_not_cargo' (policy is not marine cargo), 'claim_policy_matched' (claim does not match a valid policy), 'claim_consistent' (claim marked inconsistent), 'financial_claim_matched' (financial row does not match a kept claim), 'financial_is_current' (financial row is not the current participation), 'financial_consistent' (financial row marked inconsistent), 'financial_currency_present' (financial row has no currency), 'financial_fx_rate_found' (no USD rate for the financial row currency); flagged = 'earned_premium_positive' (zero or negative earned premium), 'claim_loss_date_in_period' (loss date outside the policy period), 'claim_client_not_broker_office' (client is a broker office). To find the records or years hit by one rule, filter WHERE `Rule` = '<rule code>'. Common codes: 'claim_policy_matched' = claim does not match a valid policy, 'claim_loss_date_in_period' = loss date outside the policy period, 'earned_premium_positive' = zero or negative earned premium. Always filter WHERE `Rule` = '<code>', never on Reason"
     synonyms:
       - exclusion rule
       - check
@@ -42,7 +42,7 @@ dimensions:
     comment: "'excluded' (removed from the loss ratio) or 'flagged' (kept in the loss ratio and listed). To list flagged records filter WHERE `Action` = 'flagged'; to list excluded records filter WHERE `Action` = 'excluded'"
   - name: Reason
     expr: source.reason
-    comment: "Plain-language reason the record was excluded or flagged"
+    comment: "Plain-language reason the record was excluded or flagged. For listing exceptions with their reasons, group by Rule and Reason (and any other requested dimension) with Exception Record Count or Excluded Record Count; never filter on Reason text"
     synonyms:
       - why
 
