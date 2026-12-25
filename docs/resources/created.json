@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "project": "loss_ratio_marine_cargo",
+  "source": "record",
+  "objects": [
+    {
+      "kind": "bundle",
+      "id": "data-pipelines",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "role": "pipeline",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_transform.t_fx_rate",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "5f41bc1f-0cc9-425c-827c-e30bb28aab88",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_transform.t_policy",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "c9811c3d-6442-441b-a0d7-6c2f71e1ce99",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_transform.t_policy_quarantine",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "0042382b-bcdb-41a0-9152-587da662dcb7",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_transform.t_claim",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "d87844f4-7d58-423b-9e39-3041b0067528",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_transform.t_claim_quarantine",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "40fee4b4-480b-4550-b43a-ac3795e5ac0d",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_transform.t_claim_financial",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "5d7c6250-185a-42c3-acdb-6fb86b9d58a8",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_transform.t_claim_financial_quarantine",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "235a4101-8c24-4145-9c77-5ac351b45a2d",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.policy_loss_ratio",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "ef187d82-be3d-4ac0-b019-31e1fde2f56f",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.loss_ratio_by_year_class",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "bfef9f47-5614-43bc-9e7d-acd855ad0d48",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.claim_financials",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "b6e3bd8a-70bf-4978-baf7-f5af309038db",
+      "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "table",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.excluded_records",
+      "target": "dev",
+      "created": true,
+      "by": "pipeline_converge",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "38c3c7a0-9e59-449f-82b6-1f4fe66cfdfb",
+      "table_type": "MATERIALIZED_VIEW"
+    }
+  ]
+}
