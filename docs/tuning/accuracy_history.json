@@ -74,5 +74,31 @@
       "correct": 73,
       "n": 112
     }
+  },
+  {
+    "changes": [
+      "Action 1: revised claim_financials top-N comment (GROUP BY Claim ID then ORDER BY measure DESC LIMIT N)",
+      "Action 2: new claim_financials measure Average Severity Per Claim",
+      "Action 3: new excluded_records measure Has Exceptions",
+      "Action 4: revised policy Claim Count comment (distinct claims across policies, per-policy questions)",
+      "Action 5: appended to policy Is Immature comment (filter Is Immature = true, group by Underwriting Year)",
+      "Action 6: new policy measure Claim Frequency",
+      "Action 7: appended 'return only requested columns' to cross-view comment on all 3 views",
+      "Action 8: new glossary term data_quality_exceptions.md, DRAFT UC Page f6e4899f-f511-4d1f-95ce-24c5b2e893fb"
+    ],
+    "eval_run_id": "01f200a7b0c3147499b1d9c327e3ea98",
+    "holdout": {
+      "accuracy": 0.6571428571428571,
+      "correct": 23,
+      "n": 35
+    },
+    "iteration": 3,
+    "label": "iteration_3",
+    "started_at": "2026-12-25T21:11:02+00:00",
+    "tuning": {
+      "accuracy": 0.5803571428571429,
+      "correct": 65,
+      "n": 112
+    }
   }
 ]

@@ -4,7 +4,7 @@
 # so claims are counted with COUNT(DISTINCT claim_id). Premium is not exposed here: it lives at policy grain
 # (mv_marine_cargo_loss_ratio_policy) and would repeat per claim row.
 version: 1.1
-comment: "Claim financial positions (paid, outstanding case reserves, recoveries, incurred) for marine cargo claims, one row per claim participation and currency (447 rows, 223 claims today), valued at the latest claims valuation date. USD amounts use one fixed ECLIPSE rate per currency; native amounts are in the participation currency. Paid and outstanding already include allocated claims expenses; IBNR excluded; gross of outward reinsurance. Claims carry the underwriting year of their policy (inception year), not the loss year. No premium measures: use the policy metric view for loss ratios. For the single largest or top N claims, use ORDER BY the measure DESC LIMIT N on a GROUP BY ALL query, not a window function. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year, Policy ID or Claim ID); never select from two metric views in one FROM clause or mix views in one sub-select. Do not add WHERE ... IS NOT NULL filters on the join key; underwriting years without claims simply get NULL from this CTE. Alias every output column distinctly across CTEs. When the two CTEs share no key (e.g. one overall total from each), use CROSS JOIN, not FULL JOIN. Use exact match on dimension values (= 'Mature'), not ILIKE patterns."
+comment: "Claim financial positions (paid, outstanding case reserves, recoveries, incurred) for marine cargo claims, one row per claim participation and currency (447 rows, 223 claims today), valued at the latest claims valuation date. USD amounts use one fixed ECLIPSE rate per currency; native amounts are in the participation currency. Paid and outstanding already include allocated claims expenses; IBNR excluded; gross of outward reinsurance. Claims carry the underwriting year of their policy (inception year), not the loss year. No premium measures: use the policy metric view for loss ratios. For the single largest or top N claims, GROUP BY Claim ID (and any other requested dimensions such as Policy ID, Policy Number), then ORDER BY the measure DESC LIMIT N; do not use a window function. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year, Policy ID or Claim ID); never select from two metric views in one FROM clause or mix views in one sub-select. Do not add WHERE ... IS NOT NULL filters on the join key; underwriting years without claims simply get NULL from this CTE. Alias every output column distinctly across CTEs. When the two CTEs share no key (e.g. one overall total from each), use CROSS JOIN, not FULL JOIN. Use exact match on dimension values (= 'Mature'), not ILIKE patterns. Return only the columns the question asks for — no extra diagnostic or intermediate columns. If a CTE needs only one measure (e.g. a total), SELECT that single MEASURE() column plus the join key, nothing else."
 
 source: ${source_catalog}.${source_schema}.claim_financials
 
@@ -127,6 +127,13 @@ measures:
       - Gross Incurred Loss
       - Incurred Claims
       - Incurred
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Average Severity Per Claim
+    expr: CASE WHEN MEASURE(`Claim Count`) > 0 THEN MEASURE(`Incurred Losses`) / MEASURE(`Claim Count`) END
+    comment: "Average incurred loss per distinct claim. Use this for severity comparisons instead of computing the ratio in a cross-view query"
     format:
       type: currency
       currency_code: USD

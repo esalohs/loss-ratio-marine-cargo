@@ -4,7 +4,7 @@
 # keep their premium in the denominator and premium is never repeated per claim.
 # No joins: claim-level detail lives in mv_marine_cargo_loss_ratio_claim_financials.
 version: 1.1
-comment: "Gross incurred loss ratio by underwriting year and class of business, at policy grain (one row per policy, 219 today including 10 nil-claim policies). Amounts are USD at one fixed ECLIPSE rate per currency, gross of outward reinsurance and before brokerage, IBNR excluded, valued at the latest claims valuation date. Earned premium is pro rata by day from inception to the valuation date (all policies are annual terms; no voyage or declaration data). Only marine cargo exists in the source: no hull and machinery or marine liability business is recorded. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year or Policy ID); never select from two metric views in one FROM clause or mix views in one sub-select. Do not add WHERE ... IS NOT NULL filters on the join key. Alias every output column distinctly across CTEs. For a CROSS JOIN (no shared key), each CTE must produce exactly one row. When the two CTEs share no key (e.g. one overall total from each), use CROSS JOIN, not FULL JOIN. Use exact match on dimension values (= 'Mature'), not ILIKE patterns."
+comment: "Gross incurred loss ratio by underwriting year and class of business, at policy grain (one row per policy, 219 today including 10 nil-claim policies). Amounts are USD at one fixed ECLIPSE rate per currency, gross of outward reinsurance and before brokerage, IBNR excluded, valued at the latest claims valuation date. Earned premium is pro rata by day from inception to the valuation date (all policies are annual terms; no voyage or declaration data). Only marine cargo exists in the source: no hull and machinery or marine liability business is recorded. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year or Policy ID); never select from two metric views in one FROM clause or mix views in one sub-select. Do not add WHERE ... IS NOT NULL filters on the join key. Alias every output column distinctly across CTEs. For a CROSS JOIN (no shared key), each CTE must produce exactly one row. When the two CTEs share no key (e.g. one overall total from each), use CROSS JOIN, not FULL JOIN. Use exact match on dimension values (= 'Mature'), not ILIKE patterns. Return only the columns the question asks for — no extra diagnostic or intermediate columns. If a CTE needs only one measure (e.g. a total), SELECT that single MEASURE() column plus the join key, nothing else."
 
 source: ${source_catalog}.${source_schema}.policy_loss_ratio
 
@@ -45,7 +45,7 @@ dimensions:
       date_format: year_month_day
   - name: Is Immature
     expr: source.is_immature
-    comment: "True when the underwriting year is one of the latest two at the valuation date (claims still developing; 2025 and 2026 today). For one total over all developing years, filter WHERE `Is Immature` = true without grouping by Underwriting Year"
+    comment: "True when the underwriting year is one of the latest two at the valuation date (claims still developing; 2025 and 2026 today). For one total over all developing years, filter WHERE `Is Immature` = true without grouping by Underwriting Year. To show paid and outstanding for developing years, filter WHERE `Is Immature` = true and group by Underwriting Year"
   - name: Maturity Status
     expr: CASE WHEN source.is_immature THEN 'Immature' ELSE 'Mature' END
     comment: "'Immature' for the latest two underwriting years at the valuation date, else 'Mature'"
@@ -148,10 +148,13 @@ measures:
       abbreviation: compact
   - name: Claim Count
     expr: SUM(source.claim_count)
-    comment: "Number of distinct claims on the policies, including claims with zero incurred (each claim belongs to exactly one policy). Policy-level claim count (SUM of per-policy counts). For per-claim averages or severity measures, use the claim_financials view which counts distinct claim_id"
+    comment: "Total number of distinct claims across the policies in the group (each claim belongs to exactly one policy), including claims with zero incurred. Use this for claims per year of account, claims per policy or any per-policy question. For per-claim averages such as average severity, the claim_financials view counts distinct claim_id"
     synonyms:
       - Number of Claims
       - Claims Count
+  - name: Claim Frequency
+    expr: CASE WHEN MEASURE(`Policies With Claims`) > 0 THEN CAST(MEASURE(`Claim Count`) AS DOUBLE) / MEASURE(`Policies With Claims`) END
+    comment: "Average number of claims per policy with claims (claim count / policies with claims). Use this instead of a cross-view computation"
   - name: Gross Incurred Loss Ratio
     expr: CASE WHEN MEASURE(`Earned Premium`) > 0 THEN MEASURE(`Incurred Losses`) / MEASURE(`Earned Premium`) END
     comment: "Fraction 0-1 (not a percentage value): summed incurred losses over summed earned premium for the group, never an average of policy ratios. Null where earned premium is zero or less. Recent underwriting years are immature: the ratio exists but may still change materially. When asked which years have no calculable ratio, return Earned Premium next to this ratio. To find years where the ratio cannot be calculated, return Underwriting Year, Earned Premium and this ratio, and filter with HAVING Earned Premium <= 0 OR Earned Premium IS NULL. For a year that just started (e.g. 2026), include Is Immature and Earned Premium in the output"

@@ -49,3 +49,13 @@ Totals: 26 created, 0 updated, 0 unchanged, 0 skipped, 0 errors.
 ## Verification
 
 Read back each of the 26 Pages with `RestPagesClient.get_page`: every Page has `state` DRAFT, `domain` = `domains/2f580409-90c9-411e-a608-cec1651846a2`, and its body carries the writer stamp. No shared term was created as a Page.
+
+## Tuning additions (wave 10, session 14, tuning plan 03 action 8)
+
+Live upsert on 2026-12-25 of the new term file `docs/semantics/data_quality_exceptions.md` only, with the same `domain_id`, `status="DRAFT"`, `writer` = `loss_ratio_marine_cargo@genie-build-development-v4:f460a36`, `recorded_ids` = the 26 recorded ids. Dry run first: 1 create, no collisions.
+
+| Term | Action | Page id | Status | Domain / subdomain | Error |
+|---|---|---|---|---|---|
+| Data Quality Exceptions (Excluded and Flagged Records) | created | f6e4899f-f511-4d1f-95ce-24c5b2e893fb | DRAFT | marine_cargo_loss_ratio / data_quality_controls | |
+
+Recorded with `destroy.record_created('.', 'page', [...], ws, by='tuning_iteration_03', scope='project')`; `recorded_page_ids('.')` now returns 27 ids. Read back: `state` DRAFT, project domain, writer stamp present. Totals for the build: 27 created.
