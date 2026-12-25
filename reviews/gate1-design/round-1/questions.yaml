@@ -1,5 +1,3 @@
-# Gate 1 (design), round 1. Evidence for every question is in README.md in this folder.
-# Fill each `answer`, then set sign_off (approve true/false, answered_by, answered_on).
 version: 1
 gate: design
 round: 1
@@ -15,21 +13,21 @@ questions:
     required: true
     affects: [pipeline_design, t_policy, t_claim, t_claim_financial, t_fx_rate]
     items:
-      - {value: crb_we_di_dev.raw.pas_policy, recommended: include, reason: "Only source of policy premium, inception and currency", answer: null}
-      - {value: crb_we_di_dev.published.claim_policy, recommended: include, reason: "Links claims to PAS policies and keeps nil-claim policies", answer: null}
-      - {value: crb_we_di_dev.published.loss_claims, recommended: include, reason: "Claim grain, client, status and loss date", answer: null}
-      - {value: crb_we_di_dev.published.loss_claims_financial_detail, recommended: include, reason: "Paid, outstanding, recovered and incurred in native currency; reproduces the control", answer: null}
-      - {value: crb_we_di_dev.raw.client_party, recommended: include, reason: "Client dimension; control client_id is the party id", answer: null}
-      - {value: crb_we_di_dev.raw.fx_rates, recommended: include, reason: "Currency conversion to USD for totals", answer: null}
-      - {value: crb_we_di_dev.published.claims_stats_policy_summary, recommended: exclude, reason: "Report output in USD at a fixed date; used only as a cross-check", answer: null}
-      - {value: crb_we_di_dev.published.claims_stats_claim_lines, recommended: exclude, reason: "Report-shaped copy of the financials with no recoveries or claim id", answer: null}
-      - {value: crb_we_di_dev.published.contract_check_results, recommended: exclude, reason: "Source pipeline check results; no business measures", answer: null}
-      - {value: crb_we_di_dev.published.test_results, recommended: exclude, reason: "Source pipeline test evidence; no business measures", answer: null}
-      - {value: crb_we_di_dev.published.report_parse_results, recommended: exclude, reason: "Cached document parse output; no business measures", answer: null}
-      - {value: crb_we_di_dev.raw.eclipse_loss, recommended: exclude, reason: "Raw movements already cleaned into the published claims; its class (all Marine Cargo) and recoveries (all 0) add nothing today", answer: null}
-      - {value: crb_we_di_dev.transform.stg__eclipse_loss, recommended: exclude, reason: "Staged copy the published layer is built from", answer: null}
-      - {value: crb_we_di_dev.transform.int__eclipse_claims_rebuilt, recommended: exclude, reason: "Interest-level rebuild feeding the report tables; no recoveries", answer: null}
-      - {value: crb_we_di_dev.transform.int__eclipse_participations_rebuilt, recommended: exclude, reason: "Same grain and rows as the curated financial detail", answer: null}
+      - {value: crb_we_di_dev.raw.pas_policy, recommended: include, reason: "Only source of policy premium, inception and currency", answer: include}
+      - {value: crb_we_di_dev.published.claim_policy, recommended: include, reason: "Links claims to PAS policies and keeps nil-claim policies", answer: include}
+      - {value: crb_we_di_dev.published.loss_claims, recommended: include, reason: "Claim grain, client, status and loss date", answer: include}
+      - {value: crb_we_di_dev.published.loss_claims_financial_detail, recommended: include, reason: "Paid, outstanding, recovered and incurred in native currency; reproduces the control", answer: include}
+      - {value: crb_we_di_dev.raw.client_party, recommended: include, reason: "Client dimension; control client_id is the party id", answer: include}
+      - {value: crb_we_di_dev.raw.fx_rates, recommended: include, reason: "Currency conversion to USD for totals", answer: include}
+      - {value: crb_we_di_dev.published.claims_stats_policy_summary, recommended: exclude, reason: "Report output in USD at a fixed date; used only as a cross-check", answer: exclude}
+      - {value: crb_we_di_dev.published.claims_stats_claim_lines, recommended: exclude, reason: "Report-shaped copy of the financials with no recoveries or claim id", answer: exclude}
+      - {value: crb_we_di_dev.published.contract_check_results, recommended: exclude, reason: "Source pipeline check results; no business measures", answer: exclude}
+      - {value: crb_we_di_dev.published.test_results, recommended: exclude, reason: "Source pipeline test evidence; no business measures", answer: exclude}
+      - {value: crb_we_di_dev.published.report_parse_results, recommended: exclude, reason: "Cached document parse output; no business measures", answer: exclude}
+      - {value: crb_we_di_dev.raw.eclipse_loss, recommended: exclude, reason: "Raw movements already cleaned into the published claims; its class (all Marine Cargo) and recoveries (all 0) add nothing today", answer: exclude}
+      - {value: crb_we_di_dev.transform.stg__eclipse_loss, recommended: exclude, reason: "Staged copy the published layer is built from", answer: exclude}
+      - {value: crb_we_di_dev.transform.int__eclipse_claims_rebuilt, recommended: exclude, reason: "Interest-level rebuild feeding the report tables; no recoveries", answer: exclude}
+      - {value: crb_we_di_dev.transform.int__eclipse_participations_rebuilt, recommended: exclude, reason: "Same grain and rows as the curated financial detail", answer: exclude}
     changes:
       exclude:
         kind: pipeline
@@ -45,14 +43,14 @@ questions:
     required: true
     affects: [t_policy, t_claim, t_claim_financial, excluded_records]
     items:
-      - {value: claims with no matching policy, recommended: include, reason: "Cannot be given an underwriting year or premium", answer: null}
-      - {value: inconsistent claims, recommended: include, reason: "Source marks them as failing its consistency checks", answer: null}
-      - {value: inconsistent financial rows, recommended: include, reason: "Source marks them as failing its consistency checks", answer: null}
-      - {value: non-current participations, recommended: include, reason: "Superseded positions would double count", answer: null}
-      - {value: financial rows with missing currency, recommended: include, reason: "Cannot be converted to USD", answer: null}
-      - {value: rows with no FX rate, recommended: include, reason: "Cannot be converted to USD", answer: null}
-      - {value: policies with an invalid policy period, recommended: include, reason: "Earned premium cannot be computed", answer: null}
-      - {value: claims on broker-office clients, recommended: exclude, reason: "None today; the client is documented as always the insured, so flag only", answer: null}
+      - {value: claims with no matching policy, recommended: include, reason: "Cannot be given an underwriting year or premium", answer: include}
+      - {value: inconsistent claims, recommended: include, reason: "Source marks them as failing its consistency checks", answer: include}
+      - {value: inconsistent financial rows, recommended: include, reason: "Source marks them as failing its consistency checks", answer: include}
+      - {value: non-current participations, recommended: include, reason: "Superseded positions would double count", answer: include}
+      - {value: financial rows with missing currency, recommended: include, reason: "Cannot be converted to USD", answer: include}
+      - {value: rows with no FX rate, recommended: include, reason: "Cannot be converted to USD", answer: include}
+      - {value: policies with an invalid policy period, recommended: include, reason: "Earned premium cannot be computed", answer: include}
+      - {value: claims on broker-office clients, recommended: exclude, reason: "None today; the client is documented as always the insured, so flag only", answer: exclude}
     changes:
       exclude:
         kind: pipeline
@@ -77,7 +75,8 @@ questions:
     rationale: Rows with zero premium and a null ratio look like data for classes that have none; the absence is stated in the table comment instead.
     depends_on: ["all policies and claims are cargo", "no hull and machinery or marine liability business is recorded"]
     scope: line_of_business
-    answer: null
+    answer: cargo_only
+    note: The source holds no hull and machinery or marine liability business; the table comment must say so, since the request names all three classes.
     changes:
       cargo_only:
         kind: none
@@ -101,7 +100,7 @@ questions:
     rationale: The domain context defines the ratio on earned premium; only the current underwriting year is partly earned.
     depends_on: ["only written premium is recorded", "policies are annual terms"]
     scope: general
-    answer: null
+    answer: pro_rata_daily_earned
     changes:
       pro_rata_daily_earned:
         kind: none
@@ -125,7 +124,8 @@ questions:
     rationale: The domain context says earn to today; the difference is 13,699 of earned premium on the current year only.
     depends_on: ["claims are valued a few days before the run"]
     scope: project
-    answer: null
+    answer: claims_valuation_date
+    note: The domain context left the valuation date as a placeholder ([date]), not today. Earning to the claims valuation date keeps premium, claims and the control on the same date and makes the ratio repeatable between runs.
     changes:
       pipeline_run_date:
         kind: none
@@ -147,7 +147,8 @@ questions:
     request: Voyage start and end dates per single-voyage policy, and declarations (date and premium) per open cover, or confirmation that all policies are annual.
     owner: PAS policy data owner
     location: ""
-    answer: null
+    answer: proceed_without
+    note: Every policy in the source is an annual term; earn all policies pro rata by day. Revisit if voyage or open-cover business is added.
     changes:
       provided:
         kind: pipeline
@@ -167,7 +168,7 @@ questions:
     rationale: ECLIPSE is the rate the existing report uses and is documented as the report default; it gives one fixed rate per currency as asked.
     depends_on: ["claims are in USD, GBP and EUR", "each rate type has one constant rate per currency"]
     scope: line_of_business
-    answer: null
+    answer: eclipse
     changes:
       eclipse:
         kind: none
@@ -201,7 +202,7 @@ questions:
     rationale: Paid plus outstanding equals incurred on every row and this reproduces the control exactly.
     depends_on: ["paid and outstanding include claim expenses"]
     scope: line_of_business
-    answer: null
+    answer: already_in_totals
     changes:
       already_in_totals:
         kind: none
@@ -225,7 +226,7 @@ questions:
     rationale: The source records recoveries and they are zero; zero keeps incurred = paid + outstanding - recoveries additive.
     depends_on: ["recoveries are recorded and all zero"]
     scope: project
-    answer: null
+    answer: show_zero
     changes:
       show_zero:
         kind: none
@@ -249,7 +250,7 @@ questions:
     rationale: Stated in the domain context, keeps claims and premium on one basis, and reproduces every control key.
     depends_on: []
     scope: general
-    answer: null
+    answer: policy_inception_year
     changes:
       policy_inception_year:
         kind: none
@@ -273,7 +274,7 @@ questions:
     rationale: Cargo claims mostly report within about 24 months of inception.
     depends_on: ["claims are mostly reported within two years"]
     scope: line_of_business
-    answer: null
+    answer: latest_two_years
     changes:
       latest_two_years:
         kind: none
@@ -302,7 +303,7 @@ questions:
     rationale: The domain context says flag, not exclude; a bad loss date does not mean the claim is not on the policy.
     depends_on: []
     scope: general
-    answer: null
+    answer: keep_and_flag
     changes:
       keep_and_flag:
         kind: none
@@ -326,7 +327,7 @@ questions:
     rationale: Every reported claim is a claim event; a nil claim still shows claim frequency.
     depends_on: []
     scope: general
-    answer: null
+    answer: all_claims
     changes:
       all_claims:
         kind: none
@@ -347,7 +348,7 @@ questions:
     affects: [t_claim, claim_financials]
     finding: Global client id 1001 maps to parties 1 and 101, so a join on the global id would duplicate that client's rows. The design never joins on it.
     recommended: accept
-    answer: null
+    answer: accept
     changes:
       fix:
         kind: pipeline
@@ -367,8 +368,8 @@ questions:
     rationale: The domain context wins; record the project's one fixed rate per currency as the changed answer.
     depends_on: ["policies and claims are in several currencies"]
     scope: general
-    answer: null
-    note: null
+    answer: change
+    note: This project converts at one fixed rate per currency (ECLIPSE rate type), not month-end rates.
     changes:
       carry_over:
         kind: pipeline
@@ -392,8 +393,8 @@ questions:
     rationale: Agrees with the domain context and no IBNR amounts exist; only the line of business match is unconfirmed.
     depends_on: ["claims data has no IBNR amounts"]
     scope: line_of_business
-    answer: null
-    note: null
+    answer: carry_over
+    note: Confirmed for marine cargo; the domain context also excludes IBNR.
     changes:
       carry_over:
         kind: none
@@ -412,7 +413,7 @@ questions:
     required: true
     affects: [t_policy]
     items:
-      - {value: seed_cargo_demo/earned_premium_denominator, recommended: include, reason: "Earned premium denominator; agrees with the domain context", answer: null}
+      - {value: seed_cargo_demo/earned_premium_denominator, recommended: include, reason: "Earned premium denominator; agrees with the domain context", answer: include}
 
   - id: precedents_not_applicable
     type: confirm_list
@@ -421,10 +422,10 @@ questions:
     required: true
     affects: []
     items:
-      - {value: seed_cargo_demo/net_of_reinsurance, recommended: include, reason: "No net amounts are recorded and the request asks for gross", answer: null}
+      - {value: seed_cargo_demo/net_of_reinsurance, recommended: include, reason: "No net amounts are recorded and the request asks for gross", answer: include}
 
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-25"
+  comment: All recommendations accepted except valuation_date (earn to the claims valuation date, 2026-12-20, to match claims and the control).
