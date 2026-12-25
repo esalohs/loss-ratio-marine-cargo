@@ -22,63 +22,63 @@ questions:
   - value: crb_we_di_dev.raw.pas_policy
     recommended: include
     reason: 'Only source of policy premium, inception and currency (round 1: include)'
-    answer: null
+    answer: include
   - value: crb_we_di_dev.published.claim_policy
     recommended: include
     reason: 'Links claims to PAS policies and keeps nil-claim policies (round 1: include)'
-    answer: null
+    answer: include
   - value: crb_we_di_dev.published.loss_claims
     recommended: include
     reason: 'Claim grain, client, status and loss date (round 1: include)'
-    answer: null
+    answer: include
   - value: crb_we_di_dev.published.loss_claims_financial_detail
     recommended: include
     reason: 'Paid, outstanding, recovered and incurred in native currency; reproduces the control (round 1: include)'
-    answer: null
+    answer: include
   - value: crb_we_di_dev.raw.client_party
     recommended: include
     reason: 'Client dimension; control client_id is the party id (round 1: include)'
-    answer: null
+    answer: include
   - value: crb_we_di_dev.raw.fx_rates
     recommended: include
     reason: 'Currency conversion to USD for totals (round 1: include)'
-    answer: null
+    answer: include
   - value: crb_we_di_dev.published.claims_stats_policy_summary
     recommended: exclude
     reason: 'Report output in USD at a fixed date; used only as a cross-check (round 1: exclude)'
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.claims_stats_claim_lines
     recommended: exclude
     reason: 'Report-shaped copy of the financials with no recoveries or claim id (round 1: exclude)'
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.contract_check_results
     recommended: exclude
     reason: 'Source pipeline check results; no business measures (round 1: exclude)'
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.test_results
     recommended: exclude
     reason: 'Source pipeline test evidence; no business measures (round 1: exclude)'
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.published.report_parse_results
     recommended: exclude
     reason: 'Cached document parse output; no business measures (round 1: exclude)'
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.raw.eclipse_loss
     recommended: exclude
     reason: 'Raw movements already cleaned into the published claims; its class (all Marine Cargo) and recoveries (all 0) add nothing today (round 1: exclude)'
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.transform.stg__eclipse_loss
     recommended: exclude
     reason: 'Staged copy the published layer is built from (round 1: exclude)'
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.transform.int__eclipse_claims_rebuilt
     recommended: exclude
     reason: 'Interest-level rebuild feeding the report tables; no recoveries (round 1: exclude)'
-    answer: null
+    answer: exclude
   - value: crb_we_di_dev.transform.int__eclipse_participations_rebuilt
     recommended: exclude
     reason: 'Same grain and rows as the curated financial detail (round 1: exclude)'
-    answer: null
+    answer: exclude
   changes:
     exclude:
       kind: pipeline
@@ -104,7 +104,7 @@ questions:
   depends_on:
   - all current claim amounts carry one valuation date
   scope: project
-  answer: null
+  answer: latest_claims_valuation
   changes:
     latest_claims_valuation:
       kind: none
@@ -117,7 +117,7 @@ questions:
       - t_policy
       additive: false
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
-  comment: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-25"
+  comment: Approving
