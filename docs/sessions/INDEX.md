@@ -2,4 +2,8 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-25 | wave d1 | 02 | [Domain research](2026-12-25_wd1-02-domain-research.md) | edit | pass
+* 2026-12-25 | wave d1 | 03 | [Supplemental context](2026-12-25_wd1-03-supplemental-context.md) | edit | pass
+* 2026-12-25 | wave d1 | 20 | [Source inventory and scope proposal](2026-12-25_wd1-20-source-scope.md) | edit | pass
+* 2026-12-25 | wave d1 | 21 | [Reconciliation control profiling](2026-12-25_wd1-21-control-profiling.md) | edit | pass
 * 2026-12-25 | wave d0 | 01 | [Inputs check](2026-12-25_wd0-01-inputs-check.md) | edit | pass
