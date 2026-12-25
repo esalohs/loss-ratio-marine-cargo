@@ -1,0 +1,7 @@
+{
+  "catalog": "crb_we_marine_uat",
+  "schema": "dev_ethan_lee_marine_cargo_published",
+  "warehouse_id": "9b2a4bf687b0b607",
+  "source": "bundle_summary",
+  "resolved_at": "2026-12-25T18:00:25+00:00"
+}

@@ -145,6 +145,62 @@
       "workspace_id": "7405619166352827",
       "object_id": "38c3c7a0-9e59-449f-82b6-1f4fe66cfdfb",
       "table_type": "MATERIALIZED_VIEW"
+    },
+    {
+      "kind": "bundle",
+      "id": "ontology-metric-views",
+      "target": "dev",
+      "created": true,
+      "by": "metric_view_registration",
+      "at": "2026-12-25",
+      "role": "metric_views",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827"
+    },
+    {
+      "kind": "metric_view",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.mv_marine_cargo_loss_ratio_claim_financials",
+      "target": "dev",
+      "created": true,
+      "by": "metric_view_registration",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "32210cd3-9cc3-4562-8089-042171df7cbe"
+    },
+    {
+      "kind": "metric_view",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.mv_marine_cargo_loss_ratio_excluded_records",
+      "target": "dev",
+      "created": true,
+      "by": "metric_view_registration",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "4d205fea-02a8-4734-bacc-dc64158c169a"
+    },
+    {
+      "kind": "metric_view",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.mv_marine_cargo_loss_ratio_policy",
+      "target": "dev",
+      "created": true,
+      "by": "metric_view_registration",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "8b9627c0-d674-403b-885f-d32b2208a7bc"
+    },
+    {
+      "kind": "schema",
+      "id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published",
+      "target": "dev",
+      "created": false,
+      "by": "metric_view_registration",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "e9e780e3-9b0e-4c51-970f-1ba01550a7cb",
+      "note": "existed before this build run (created 2026-12-25T16:50Z, the pipeline's dev published schema); ensure_schema reported created false"
     }
   ]
 }
