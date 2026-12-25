@@ -1,0 +1,430 @@
+# Gate 1 (design), round 1. Evidence for every question is in README.md in this folder.
+# Fill each `answer`, then set sign_off (approve true/false, answered_by, answered_on).
+version: 1
+gate: design
+round: 1
+created: "2026-12-25"
+readme: README.md
+build_run_id: "909590391155733"
+questions:
+  - id: source_table_scope
+    type: confirm_list
+    question: Which source tables should the pipeline read?
+    context: Session 20 found 15 tables in the one source system and proposes 6. Excluded tables are report outputs, pipeline evidence or copies of data the curated tables already hold.
+    evidence: README.md#source-table-scope
+    required: true
+    affects: [pipeline_design, t_policy, t_claim, t_claim_financial, t_fx_rate]
+    items:
+      - {value: crb_we_di_dev.raw.pas_policy, recommended: include, reason: "Only source of policy premium, inception and currency", answer: null}
+      - {value: crb_we_di_dev.published.claim_policy, recommended: include, reason: "Links claims to PAS policies and keeps nil-claim policies", answer: null}
+      - {value: crb_we_di_dev.published.loss_claims, recommended: include, reason: "Claim grain, client, status and loss date", answer: null}
+      - {value: crb_we_di_dev.published.loss_claims_financial_detail, recommended: include, reason: "Paid, outstanding, recovered and incurred in native currency; reproduces the control", answer: null}
+      - {value: crb_we_di_dev.raw.client_party, recommended: include, reason: "Client dimension; control client_id is the party id", answer: null}
+      - {value: crb_we_di_dev.raw.fx_rates, recommended: include, reason: "Currency conversion to USD for totals", answer: null}
+      - {value: crb_we_di_dev.published.claims_stats_policy_summary, recommended: exclude, reason: "Report output in USD at a fixed date; used only as a cross-check", answer: null}
+      - {value: crb_we_di_dev.published.claims_stats_claim_lines, recommended: exclude, reason: "Report-shaped copy of the financials with no recoveries or claim id", answer: null}
+      - {value: crb_we_di_dev.published.contract_check_results, recommended: exclude, reason: "Source pipeline check results; no business measures", answer: null}
+      - {value: crb_we_di_dev.published.test_results, recommended: exclude, reason: "Source pipeline test evidence; no business measures", answer: null}
+      - {value: crb_we_di_dev.published.report_parse_results, recommended: exclude, reason: "Cached document parse output; no business measures", answer: null}
+      - {value: crb_we_di_dev.raw.eclipse_loss, recommended: exclude, reason: "Raw movements already cleaned into the published claims; its class (all Marine Cargo) and recoveries (all 0) add nothing today", answer: null}
+      - {value: crb_we_di_dev.transform.stg__eclipse_loss, recommended: exclude, reason: "Staged copy the published layer is built from", answer: null}
+      - {value: crb_we_di_dev.transform.int__eclipse_claims_rebuilt, recommended: exclude, reason: "Interest-level rebuild feeding the report tables; no recoveries", answer: null}
+      - {value: crb_we_di_dev.transform.int__eclipse_participations_rebuilt, recommended: exclude, reason: "Same grain and rows as the curated financial detail", answer: null}
+    changes:
+      exclude:
+        kind: pipeline
+        description: Remove the excluded source from the pipeline inputs and redesign the tables that read it.
+        targets: [docs/design/pipeline_design.md]
+        additive: false
+
+  - id: exclusion_rules
+    type: confirm_list
+    question: Which records should be removed from the loss ratio and listed as excluded?
+    context: Each rule removes 0 rows today; removed rows go to the excluded records table with the reason.
+    evidence: README.md#exclusion-rules
+    required: true
+    affects: [t_policy, t_claim, t_claim_financial, excluded_records]
+    items:
+      - {value: claims with no matching policy, recommended: include, reason: "Cannot be given an underwriting year or premium", answer: null}
+      - {value: inconsistent claims, recommended: include, reason: "Source marks them as failing its consistency checks", answer: null}
+      - {value: inconsistent financial rows, recommended: include, reason: "Source marks them as failing its consistency checks", answer: null}
+      - {value: non-current participations, recommended: include, reason: "Superseded positions would double count", answer: null}
+      - {value: financial rows with missing currency, recommended: include, reason: "Cannot be converted to USD", answer: null}
+      - {value: rows with no FX rate, recommended: include, reason: "Cannot be converted to USD", answer: null}
+      - {value: policies with an invalid policy period, recommended: include, reason: "Earned premium cannot be computed", answer: null}
+      - {value: claims on broker-office clients, recommended: exclude, reason: "None today; the client is documented as always the insured, so flag only", answer: null}
+    changes:
+      exclude:
+        kind: pipeline
+        description: Change the expectation for that rule from drop to warn, so the rows stay in the ratio and are listed as flagged.
+        targets: [docs/design/pipeline_design.md]
+        additive: false
+      include:
+        kind: pipeline
+        description: For a rule recommended exclude, change its expectation from warn to drop and list the rows as excluded.
+        targets: [docs/design/pipeline_design.md]
+        additive: false
+
+  - id: class_of_business_rows
+    type: choice
+    question: The data holds only cargo. How should hull and machinery and marine liability appear?
+    context: Every policy and claim is cargo. The request names three classes.
+    evidence: README.md#class-of-business
+    required: true
+    affects: [loss_ratio_by_year_class, policy_loss_ratio]
+    options: [cargo_only, cargo_with_empty_classes]
+    recommended: cargo_only
+    rationale: Rows with zero premium and a null ratio look like data for classes that have none; the absence is stated in the table comment instead.
+    depends_on: ["all policies and claims are cargo", "no hull and machinery or marine liability business is recorded"]
+    scope: line_of_business
+    answer: null
+    changes:
+      cargo_only:
+        kind: none
+        description: No change; the design publishes cargo rows only.
+        targets: []
+      cargo_with_empty_classes:
+        kind: pipeline
+        description: Add hull and machinery and marine liability rows per underwriting year with zero amounts and a null loss ratio.
+        targets: [loss_ratio_by_year_class]
+        additive: true
+
+  - id: earned_premium_basis
+    type: choice
+    question: Which premium is the loss ratio denominator?
+    context: Only written premium is recorded. The domain context asks for annual policies earned pro rata by day.
+    evidence: README.md#earned-premium
+    required: true
+    affects: [t_policy, policy_loss_ratio, loss_ratio_by_year_class]
+    options: [pro_rata_daily_earned, written_premium]
+    recommended: pro_rata_daily_earned
+    rationale: The domain context defines the ratio on earned premium; only the current underwriting year is partly earned.
+    depends_on: ["only written premium is recorded", "policies are annual terms"]
+    scope: general
+    answer: null
+    changes:
+      pro_rata_daily_earned:
+        kind: none
+        description: No change; the design earns premium pro rata by day.
+        targets: []
+      written_premium:
+        kind: pipeline
+        description: Use written premium as the denominator and label the measure written premium.
+        targets: [t_policy, policy_loss_ratio, loss_ratio_by_year_class]
+        additive: false
+
+  - id: valuation_date
+    type: choice
+    question: To which date is premium earned?
+    context: The domain context says today; claims and the control are valued 2026-12-20.
+    evidence: README.md#valuation-date
+    required: true
+    affects: [t_policy, policy_loss_ratio, loss_ratio_by_year_class]
+    options: [pipeline_run_date, claims_valuation_date]
+    recommended: pipeline_run_date
+    rationale: The domain context says earn to today; the difference is 13,699 of earned premium on the current year only.
+    depends_on: ["claims are valued a few days before the run"]
+    scope: project
+    answer: null
+    changes:
+      pipeline_run_date:
+        kind: none
+        description: No change; earned to the pipeline run date.
+        targets: []
+      claims_valuation_date:
+        kind: pipeline
+        description: Earn premium to the claims valuation date carried on the financial rows instead of the run date.
+        targets: [t_policy]
+        additive: false
+
+  - id: voyage_and_declaration_data
+    type: data_gap
+    question: Can voyage dates and open-cover declarations be provided?
+    context: The domain context earns single-voyage cargo over the voyage and open covers from declarations; the sources have neither, and every policy is an annual term.
+    evidence: README.md#voyage-and-declaration-data
+    required: false
+    affects: [t_policy]
+    request: Voyage start and end dates per single-voyage policy, and declarations (date and premium) per open cover, or confirmation that all policies are annual.
+    owner: PAS policy data owner
+    location: ""
+    answer: null
+    changes:
+      provided:
+        kind: pipeline
+        description: Add the voyage and declaration source and earn those policies over voyage dates or declarations.
+        targets: [t_policy, docs/design/pipeline_design.md]
+        additive: true
+
+  - id: fx_rate_type
+    type: choice
+    question: Which FX rate type converts claims to USD?
+    context: Four rate types, each one constant rate per currency. Premium is all USD, so only EUR and GBP claims change.
+    evidence: README.md#fx-rate
+    required: true
+    affects: [t_fx_rate, t_claim_financial, policy_loss_ratio, loss_ratio_by_year_class]
+    options: [eclipse, close, avg, crrnt]
+    recommended: eclipse
+    rationale: ECLIPSE is the rate the existing report uses and is documented as the report default; it gives one fixed rate per currency as asked.
+    depends_on: ["claims are in USD, GBP and EUR", "each rate type has one constant rate per currency"]
+    scope: line_of_business
+    answer: null
+    changes:
+      eclipse:
+        kind: none
+        description: No change; ECLIPSE rates.
+        targets: []
+      close:
+        kind: pipeline
+        description: Use the CLOSE rate type in the FX table.
+        targets: [t_fx_rate]
+        additive: false
+      avg:
+        kind: pipeline
+        description: Use the AVG rate type in the FX table.
+        targets: [t_fx_rate]
+        additive: false
+      crrnt:
+        kind: pipeline
+        description: Use the CRRNT rate type in the FX table.
+        targets: [t_fx_rate]
+        additive: false
+
+  - id: ace_treatment
+    type: choice
+    question: Are allocated claims expenses already inside paid and outstanding?
+    context: Paid and outstanding totals include their expense parts on every row; adding expenses again would count them twice.
+    evidence: README.md#allocated-claims-expenses
+    required: true
+    affects: [t_claim_financial, policy_loss_ratio, loss_ratio_by_year_class]
+    options: [already_in_totals, add_expenses_again]
+    recommended: already_in_totals
+    rationale: Paid plus outstanding equals incurred on every row and this reproduces the control exactly.
+    depends_on: ["paid and outstanding include claim expenses"]
+    scope: line_of_business
+    answer: null
+    changes:
+      already_in_totals:
+        kind: none
+        description: No change; incurred is paid plus outstanding less recoveries.
+        targets: []
+      add_expenses_again:
+        kind: pipeline
+        description: Add the incurred expense amount on top of paid plus outstanding in incurred.
+        targets: [t_claim_financial]
+        additive: false
+
+  - id: recoveries_display
+    type: choice
+    question: How should recoveries show when every recovery is zero?
+    context: Salvage and subrogation are 0 on all financial rows and all source movements.
+    evidence: README.md#recoveries
+    required: true
+    affects: [policy_loss_ratio, loss_ratio_by_year_class]
+    options: [show_zero, show_null]
+    recommended: show_zero
+    rationale: The source records recoveries and they are zero; zero keeps incurred = paid + outstanding - recoveries additive.
+    depends_on: ["recoveries are recorded and all zero"]
+    scope: project
+    answer: null
+    changes:
+      show_zero:
+        kind: none
+        description: No change; recoveries are shown as recorded (0).
+        targets: []
+      show_null:
+        kind: pipeline
+        description: Publish recoveries as null with a not-available note and subtract nothing.
+        targets: [policy_loss_ratio, loss_ratio_by_year_class]
+        additive: false
+
+  - id: underwriting_year_basis
+    type: choice
+    question: Which date gives a claim and its premium their underwriting year?
+    context: The domain context says the year the policy incepted.
+    evidence: README.md#underwriting-year
+    required: true
+    affects: [t_policy, t_claim, policy_loss_ratio, loss_ratio_by_year_class]
+    options: [policy_inception_year, loss_date_year]
+    recommended: policy_inception_year
+    rationale: Stated in the domain context, keeps claims and premium on one basis, and reproduces every control key.
+    depends_on: []
+    scope: general
+    answer: null
+    changes:
+      policy_inception_year:
+        kind: none
+        description: No change; underwriting year is the policy inception year.
+        targets: []
+      loss_date_year:
+        kind: pipeline
+        description: Assign claims to the year of their loss date (an accident-year view).
+        targets: [t_claim, loss_ratio_by_year_class]
+        additive: false
+
+  - id: immature_years
+    type: choice
+    question: Which recent underwriting years are marked immature?
+    context: The domain context asks for recent years to be marked; it does not say how many.
+    evidence: README.md#immature-years
+    required: true
+    affects: [policy_loss_ratio, loss_ratio_by_year_class]
+    options: [latest_two_years, latest_three_years, current_year_only]
+    recommended: latest_two_years
+    rationale: Cargo claims mostly report within about 24 months of inception.
+    depends_on: ["claims are mostly reported within two years"]
+    scope: line_of_business
+    answer: null
+    changes:
+      latest_two_years:
+        kind: none
+        description: No change; immature is the valuation year and the year before.
+        targets: []
+      latest_three_years:
+        kind: pipeline
+        description: Mark the valuation year and the two years before as immature.
+        targets: [policy_loss_ratio, loss_ratio_by_year_class]
+        additive: false
+      current_year_only:
+        kind: pipeline
+        description: Mark only the valuation year as immature.
+        targets: [policy_loss_ratio, loss_ratio_by_year_class]
+        additive: false
+
+  - id: loss_date_outside_period
+    type: choice
+    question: Should claims with a loss date outside the policy period stay in the ratio?
+    context: The domain context asks for them to be flagged; 0 of 223 claims are outside today.
+    evidence: README.md#loss-dates-outside-the-policy-period
+    required: true
+    affects: [t_claim, excluded_records]
+    options: [keep_and_flag, exclude]
+    recommended: keep_and_flag
+    rationale: The domain context says flag, not exclude; a bad loss date does not mean the claim is not on the policy.
+    depends_on: []
+    scope: general
+    answer: null
+    changes:
+      keep_and_flag:
+        kind: none
+        description: No change; warn expectation and flagged listing.
+        targets: []
+      exclude:
+        kind: pipeline
+        description: Change the loss-date expectation to drop and list the claims as excluded.
+        targets: [t_claim, excluded_records]
+        additive: false
+
+  - id: claim_count_basis
+    type: choice
+    question: Which claims count in the claim count?
+    context: 223 claims; 1 has zero incurred.
+    evidence: README.md#claim-count
+    required: true
+    affects: [policy_loss_ratio, loss_ratio_by_year_class]
+    options: [all_claims, non_nil_claims]
+    recommended: all_claims
+    rationale: Every reported claim is a claim event; a nil claim still shows claim frequency.
+    depends_on: []
+    scope: general
+    answer: null
+    changes:
+      all_claims:
+        kind: none
+        description: No change; count every claim.
+        targets: []
+      non_nil_claims:
+        kind: pipeline
+        description: Count only claims with non-zero incurred.
+        targets: [policy_loss_ratio]
+        additive: false
+
+  - id: global_party_id_fan_out
+    type: finding
+    question: One global client id covers two parties; the design keys clients on the party id only.
+    context: The control client id matches the party id for 43 of 43 clients and the global id for 40.
+    evidence: README.md#client-identifiers
+    required: true
+    affects: [t_claim, claim_financials]
+    finding: Global client id 1001 maps to parties 1 and 101, so a join on the global id would duplicate that client's rows. The design never joins on it.
+    recommended: accept
+    answer: null
+    changes:
+      fix:
+        kind: pipeline
+        description: Add a client table at global id grain that keeps one party per global id, and report on it instead of the party id.
+        targets: [t_claim, claim_financials]
+        additive: true
+
+  - id: precedent_seed_cargo_demo_currency_conversion
+    type: choice
+    question: "Precedent from seed_cargo_demo: convert currencies at month-end rates. Carry it over?"
+    context: Verdict adapt. Its conditions hold here (several currencies, month-end rates available), but the domain context asks for one fixed rate per currency.
+    evidence: README.md#precedents
+    required: true
+    affects: [t_fx_rate]
+    options: [carry_over, change, not_applicable]
+    recommended: change
+    rationale: The domain context wins; record the project's one fixed rate per currency as the changed answer.
+    depends_on: ["policies and claims are in several currencies"]
+    scope: general
+    answer: null
+    note: null
+    changes:
+      carry_over:
+        kind: pipeline
+        description: Convert each amount at the month-end rate of its month instead of one fixed rate.
+        targets: [t_fx_rate, t_claim_financial]
+        additive: false
+      change:
+        kind: none
+        description: No change; the design already uses one fixed rate per currency.
+        targets: []
+
+  - id: precedent_seed_cargo_demo_ibnr_excluded
+    type: choice
+    question: "Precedent from seed_cargo_demo: exclude IBNR (paid plus case reserves only). Carry it over?"
+    context: Verdict owner check. Its condition holds (no IBNR amounts) and it agrees with the domain context, but this project has no line of business set.
+    evidence: README.md#precedents
+    required: true
+    affects: [t_claim_financial]
+    options: [carry_over, change, not_applicable]
+    recommended: carry_over
+    rationale: Agrees with the domain context and no IBNR amounts exist; only the line of business match is unconfirmed.
+    depends_on: ["claims data has no IBNR amounts"]
+    scope: line_of_business
+    answer: null
+    note: null
+    changes:
+      carry_over:
+        kind: none
+        description: No change; IBNR is excluded.
+        targets: []
+      change:
+        kind: pipeline
+        description: Add an IBNR source and measure as described in the note.
+        targets: [t_claim_financial, docs/design/pipeline_design.md]
+        additive: true
+
+  - id: precedents_carry_over
+    type: confirm_list
+    question: Carry over these precedents that agree with this project?
+    evidence: README.md#precedents
+    required: true
+    affects: [t_policy]
+    items:
+      - {value: seed_cargo_demo/earned_premium_denominator, recommended: include, reason: "Earned premium denominator; agrees with the domain context", answer: null}
+
+  - id: precedents_not_applicable
+    type: confirm_list
+    question: Record these precedents as not applying to this project?
+    evidence: README.md#precedents
+    required: true
+    affects: []
+    items:
+      - {value: seed_cargo_demo/net_of_reinsurance, recommended: include, reason: "No net amounts are recorded and the request asks for gross", answer: null}
+
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null
