@@ -1,0 +1,145 @@
+# subdomain: claims
+# Claim-financial grain: one source row = one claim participation financial position
+# (claim x participation x currency) in published claim_financials. A claim has one row per participation,
+# so claims are counted with COUNT(DISTINCT claim_id). Premium is not exposed here: it lives at policy grain
+# (mv_marine_cargo_loss_ratio_policy) and would repeat per claim row.
+version: 1.1
+comment: "Claim financial positions (paid, outstanding case reserves, recoveries, incurred) for marine cargo claims, one row per claim participation and currency (447 rows, 223 claims today), valued at the latest claims valuation date. USD amounts use one fixed ECLIPSE rate per currency; native amounts are in the participation currency. Paid and outstanding already include allocated claims expenses; IBNR excluded; gross of outward reinsurance. Claims carry the underwriting year of their policy (inception year), not the loss year. No premium measures: use the policy metric view for loss ratios."
+
+source: ${source_catalog}.${source_schema}.claim_financials
+
+joins:
+  # verified: claim_financials -> policy_loss_ratio on policy_id = policy_id, orphan_rate 0.0
+  - name: policy
+    source: ${source_catalog}.${source_schema}.policy_loss_ratio
+    on: source.policy_id = policy.policy_id
+    cardinality: many_to_one
+    rely:
+      at_most_one_match: true
+
+dimensions:
+  - name: Claim ID
+    expr: source.claim_id
+    comment: "Claim identifier"
+  - name: Policy ID
+    expr: source.policy_id
+    comment: "Policy identifier of the claim's policy"
+  - name: Policy Number
+    expr: policy.policy_number
+    comment: "Policy or programme-year reference of the claim's policy"
+    synonyms:
+      - policy reference
+  - name: Client Party ID
+    expr: source.client_party_id
+    comment: "Insured client party identifier (the client id of the incurred-by-client control statements)"
+    synonyms:
+      - client id
+      - insured id
+  - name: Underwriting Year
+    expr: source.underwriting_year
+    comment: "Inception year of the claim's policy (claims are assigned to the policy's underwriting year, not the loss year)"
+    synonyms:
+      - UW Year
+      - Year of Account
+      - UWY
+  - name: Class of Business
+    expr: source.class_of_business
+    comment: "Marine class of business. Only 'cargo' exists in the source"
+    synonyms:
+      - line of business
+      - class
+  - name: Currency Code
+    expr: source.currency_code
+    comment: "ISO currency of the claim participation (USD, GBP, EUR)"
+    synonyms:
+      - currency
+      - original currency
+  - name: Claim Status
+    expr: source.claim_status_code
+    comment: "Latest claim status: Open or Closed"
+    synonyms:
+      - status
+  - name: Maturity Status
+    expr: CASE WHEN policy.is_immature THEN 'Immature' ELSE 'Mature' END
+    comment: "'Immature' when the claim's underwriting year is one of the latest two at the valuation date, else 'Mature'"
+    synonyms:
+      - development status
+  - name: Valuation Date
+    expr: source.valued_as_of
+    comment: "Claims valuation date of the financial position"
+    synonyms:
+      - as of date
+      - valued as of
+    format:
+      type: date
+      date_format: year_month_day
+
+measures:
+  - name: Claim Count
+    expr: COUNT(DISTINCT source.claim_id)
+    comment: "Number of distinct claims, including claims with zero incurred"
+    synonyms:
+      - Number of Claims
+      - Claims Count
+  - name: Open Claim Count
+    expr: COUNT(DISTINCT source.claim_id) FILTER (WHERE source.claim_status_code = 'Open')
+    comment: "Number of distinct claims whose latest status is Open"
+    synonyms:
+      - open claims
+  - name: Claim Financial Row Count
+    expr: COUNT(1)
+    comment: "Number of claim participation financial positions (one per claim, participation and currency); not a claim count"
+  - name: Paid Losses
+    expr: SUM(source.paid_usd)
+    comment: "Paid claims including allocated claims expenses, USD"
+    synonyms:
+      - Paid
+      - Paid Claims
+      - Paid Indemnity
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Outstanding Reserves
+    expr: SUM(source.outstanding_usd)
+    comment: "Outstanding case reserves including allocated claims expenses, USD. IBNR excluded"
+    synonyms:
+      - Outstanding
+      - Case Reserves
+      - Outstanding Claims
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Recoveries
+    expr: SUM(source.recoveries_usd)
+    comment: "Salvage and subrogation received, USD. Zero on every row today"
+    synonyms:
+      - Salvage and Subrogation
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Incurred Losses
+    expr: SUM(source.incurred_usd)
+    comment: "Gross incurred losses = paid + outstanding case reserves - salvage and subrogation, USD. IBNR excluded"
+    synonyms:
+      - Gross Incurred Loss
+      - Incurred Claims
+      - Incurred
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Paid Losses (Native Currency)
+    expr: SUM(source.paid)
+    comment: "Paid claims in the participation currency. Only meaningful when grouped or filtered by Currency Code; never add across currencies"
+  - name: Outstanding Reserves (Native Currency)
+    expr: SUM(source.outstanding)
+    comment: "Outstanding case reserves in the participation currency. Only meaningful when grouped or filtered by Currency Code"
+  - name: Recoveries (Native Currency)
+    expr: SUM(source.recoveries)
+    comment: "Salvage and subrogation in the participation currency. Only meaningful when grouped or filtered by Currency Code"
+  - name: Incurred Losses (Native Currency)
+    expr: SUM(source.incurred)
+    comment: "Incurred losses in the participation currency, the basis of the client incurred-claims control. Only meaningful when grouped or filtered by Currency Code"

@@ -1,0 +1,65 @@
+# subdomain: data_quality_controls
+# Exceptions grain: one source row = one excluded or flagged record per rule (published excluded_records).
+# 0 rows today (every rule passed). No joins: the policy_id and claim_id links cannot be verified on 0 rows.
+version: 1.1
+comment: "Records removed from the loss ratio (action 'excluded': claims with no matching policy, inconsistent claims or financial rows, non-current participations, missing currency, no FX rate, invalid policy period) or kept and flagged (action 'flagged': loss date outside the policy period, zero or negative earned premium, broker-office client), one row per source table, record and rule, with a plain-language reason. Empty today: no record was excluded or flagged."
+
+source: ${source_catalog}.${source_schema}.excluded_records
+
+dimensions:
+  - name: Source Table
+    expr: source.source_table
+    comment: "Table the excluded or flagged record came from"
+  - name: Record ID
+    expr: source.record_id
+    comment: "Identifier of the record in its source table"
+  - name: Policy ID
+    expr: source.policy_id
+    comment: "Policy of the record, when known"
+  - name: Claim ID
+    expr: source.claim_id
+    comment: "Claim of the record, when known"
+  - name: Underwriting Year
+    expr: source.underwriting_year
+    comment: "Underwriting year (policy inception year) of the record, when known"
+    synonyms:
+      - UW Year
+      - UWY
+  - name: Rule
+    expr: source.rule
+    comment: "Data quality rule that excluded or flagged the record"
+    synonyms:
+      - exclusion rule
+      - check
+  - name: Action
+    expr: source.action
+    comment: "'excluded' (removed from the loss ratio) or 'flagged' (kept in the loss ratio and listed)"
+  - name: Reason
+    expr: source.reason
+    comment: "Plain-language reason the record was excluded or flagged"
+    synonyms:
+      - why
+
+measures:
+  - name: Exception Record Count
+    expr: COUNT(1)
+    comment: "Number of excluded or flagged record-rule rows"
+    synonyms:
+      - records excluded and why
+      - exceptions
+  - name: Excluded Record Count
+    expr: COUNT(1) FILTER (WHERE source.action = 'excluded')
+    comment: "Number of record-rule rows removed from the loss ratio"
+    synonyms:
+      - excluded records
+  - name: Flagged Record Count
+    expr: COUNT(1) FILTER (WHERE source.action = 'flagged')
+    comment: "Number of record-rule rows kept in the loss ratio but flagged"
+    synonyms:
+      - flagged records
+  - name: Affected Claim Count
+    expr: COUNT(DISTINCT source.claim_id)
+    comment: "Number of distinct claims with at least one excluded or flagged record"
+  - name: Affected Policy Count
+    expr: COUNT(DISTINCT source.policy_id)
+    comment: "Number of distinct policies with at least one excluded or flagged record"

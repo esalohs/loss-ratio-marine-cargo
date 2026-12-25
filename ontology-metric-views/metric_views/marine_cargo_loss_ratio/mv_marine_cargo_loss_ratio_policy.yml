@@ -1,0 +1,187 @@
+# subdomain: underwriting
+# Policy-grain premium and losses: one source row = one marine cargo policy (published policy_loss_ratio).
+# Premium and claims are already aggregated to policy level by the pipeline, so policies with no claims
+# keep their premium in the denominator and premium is never repeated per claim.
+# No joins: claim-level detail lives in mv_marine_cargo_loss_ratio_claim_financials.
+version: 1.1
+comment: "Gross incurred loss ratio by underwriting year and class of business, at policy grain (one row per policy, 219 today including 10 nil-claim policies). Amounts are USD at one fixed ECLIPSE rate per currency, gross of outward reinsurance and before brokerage, IBNR excluded, valued at the latest claims valuation date. Earned premium is pro rata by day from inception to the valuation date (all policies are annual terms; no voyage or declaration data). Only marine cargo exists in the source: no hull and machinery or marine liability business is recorded."
+
+source: ${source_catalog}.${source_schema}.policy_loss_ratio
+
+dimensions:
+  - name: Policy ID
+    expr: source.policy_id
+    comment: "Policy identifier from the policy administration system"
+  - name: Policy Number
+    expr: source.policy_number
+    comment: "Policy or programme-year reference"
+    synonyms:
+      - policy reference
+  - name: Underwriting Year
+    expr: source.underwriting_year
+    comment: "Year the policy incepted. Claims are assigned to the underwriting year of their policy, not the year of loss"
+    synonyms:
+      - UW Year
+      - Year of Account
+      - UWY
+      - inception year
+  - name: Class of Business
+    expr: source.class_of_business
+    comment: "Marine class of business. Only 'cargo' exists in the source; hull and machinery and marine liability have no data"
+    synonyms:
+      - line of business
+      - class
+  - name: Inception Date
+    expr: source.inception
+    comment: "Policy inception date"
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Expiration Date
+    expr: source.expiration
+    comment: "Policy expiry date (inclusive)"
+    format:
+      type: date
+      date_format: year_month_day
+  - name: Is Immature
+    expr: source.is_immature
+    comment: "True when the underwriting year is one of the latest two at the valuation date (claims still developing; 2025 and 2026 today)"
+  - name: Maturity Status
+    expr: CASE WHEN source.is_immature THEN 'Immature' ELSE 'Mature' END
+    comment: "'Immature' for the latest two underwriting years at the valuation date, else 'Mature'"
+    synonyms:
+      - development status
+      - immature year
+  - name: Valuation Date
+    expr: source.valuation_date
+    comment: "Claims valuation date to which premium is earned and claims are valued"
+    synonyms:
+      - as of date
+    format:
+      type: date
+      date_format: year_month_day
+
+measures:
+  - name: Policy Count
+    expr: COUNT(1)
+    comment: "Number of policies, including policies with no claims"
+    synonyms:
+      - number of policies
+  - name: Policies With Claims
+    expr: COUNT(1) FILTER (WHERE source.claim_count > 0)
+    comment: "Number of policies with at least one claim"
+  - name: Nil Claim Policy Count
+    expr: COUNT(1) FILTER (WHERE source.claim_count = 0)
+    comment: "Number of policies with no claims (their premium stays in the loss ratio denominator)"
+  - name: Gross Written Premium
+    expr: SUM(source.written_premium_usd)
+    comment: "Gross written premium at the insurer's share, USD, gross of outward reinsurance and before brokerage"
+    synonyms:
+      - GWP
+      - Gross Premium
+      - Written Premium
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Earned Premium
+    expr: SUM(source.earned_premium_usd)
+    comment: "Premium earned pro rata by day from inception to the valuation date, capped at expiry, USD. Proxy for cargo: no voyage dates or open-cover declarations exist"
+    synonyms:
+      - EP
+      - Earned
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Paid Losses
+    expr: SUM(source.paid_usd)
+    comment: "Paid claims including allocated claims expenses, USD"
+    synonyms:
+      - Paid
+      - Paid Claims
+      - Paid Indemnity
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Outstanding Reserves
+    expr: SUM(source.outstanding_usd)
+    comment: "Outstanding case reserves including allocated claims expenses, USD. IBNR excluded"
+    synonyms:
+      - Outstanding
+      - Case Reserves
+      - Outstanding Claims
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Recoveries
+    expr: SUM(source.recoveries_usd)
+    comment: "Salvage and subrogation received, USD. Zero on every policy today"
+    synonyms:
+      - Salvage and Subrogation
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Allocated Claims Expenses
+    expr: SUM(source.ace_incurred_usd)
+    comment: "Memo: incurred claims expenses, USD. Already included in Paid Losses and Outstanding Reserves; do not add to Incurred Losses"
+    synonyms:
+      - ACE
+      - ALAE
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Incurred Losses
+    expr: SUM(source.incurred_usd)
+    comment: "Gross incurred losses = paid + outstanding case reserves (both including allocated claims expenses) - salvage and subrogation, USD. IBNR excluded"
+    synonyms:
+      - Gross Incurred Loss
+      - Incurred Claims
+      - Incurred
+    format:
+      type: currency
+      currency_code: USD
+      abbreviation: compact
+  - name: Claim Count
+    expr: SUM(source.claim_count)
+    comment: "Number of distinct claims on the policies, including claims with zero incurred (each claim belongs to exactly one policy)"
+    synonyms:
+      - Number of Claims
+      - Claims Count
+  - name: Gross Incurred Loss Ratio
+    expr: CASE WHEN MEASURE(`Earned Premium`) > 0 THEN MEASURE(`Incurred Losses`) / MEASURE(`Earned Premium`) END
+    comment: "Fraction 0-1 (not a percentage value): summed incurred losses over summed earned premium for the group, never an average of policy ratios. Null where earned premium is zero or less. Recent underwriting years are immature"
+    synonyms:
+      - Loss Ratio
+      - Incurred Loss Ratio
+      - LR
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Paid Loss Ratio
+    expr: CASE WHEN MEASURE(`Earned Premium`) > 0 THEN MEASURE(`Paid Losses`) / MEASURE(`Earned Premium`) END
+    comment: "Fraction 0-1 (not a percentage value): summed paid losses over summed earned premium. Null where earned premium is zero or less"
+    synonyms:
+      - paid ratio
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 2
+  - name: Written Premium Loss Ratio
+    expr: CASE WHEN MEASURE(`Gross Written Premium`) > 0 THEN (MEASURE(`Paid Losses`) + MEASURE(`Outstanding Reserves`)) / MEASURE(`Gross Written Premium`) END
+    comment: "Fraction 0-1 (not a percentage value): (paid + outstanding) over gross written premium, the IUMI benchmark basis. Not the headline KPI, which uses earned premium. Null where written premium is zero or less"
+    synonyms:
+      - IUMI loss ratio
+      - written basis loss ratio
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 2
