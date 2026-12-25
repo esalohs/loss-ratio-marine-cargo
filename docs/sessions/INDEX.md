@@ -2,6 +2,7 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-25 | wave 7 | 11 | [Benchmark Baseline & Tuning Plan 01](2026-12-25_w7-11-benchmark-baseline.md) | edit | pass
 * 2026-12-25 | wave 6 | 10c | [Benchmark Questions: Cross-View](2026-12-25_w6-10c-cross-view-benchmark.md) | edit | pass
 * 2026-12-25 | wave 6 | 10b | [Benchmark Questions: View Group B](2026-12-25_w6-10b-benchmark-group-b.md) | edit | pass
 * 2026-12-25 | wave 6 | 10a | [Benchmark Questions: View Group A](2026-12-25_w6-10a-benchmark-group-a.md) | edit | pass
