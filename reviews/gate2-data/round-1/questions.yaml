@@ -8,6 +8,6 @@ readme: README.md
 build_run_id: '162490894450534'
 questions: []
 sign_off:
-  approve: null
-  answered_by: null
-  answered_on: null
+  approve: true
+  answered_by: ethan.lee@databricks.com
+  answered_on: "2026-12-15"
