@@ -2,7 +2,7 @@
 # Exceptions grain: one source row = one excluded or flagged record per rule (published excluded_records).
 # 0 rows today (every rule passed). No joins: the policy_id and claim_id links cannot be verified on 0 rows.
 version: 1.1
-comment: "Records removed from the loss ratio (action 'excluded': claims with no matching policy, inconsistent claims or financial rows, non-current participations, missing currency, no FX rate, invalid policy period) or kept and flagged (action 'flagged': loss date outside the policy period, zero or negative earned premium, broker-office client), one row per source table, record and rule, with a plain-language reason. Empty today: no record was excluded or flagged. This view may have zero rows; always answer with a MEASURE() query against it even when the result is empty, never with a text-only answer, and never add HAVING ... > 0 to hide empty groups. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year, Policy ID or Claim ID); never select from two metric views in one FROM clause or mix views in one sub-select."
+comment: "Records removed from the loss ratio (action 'excluded': claims with no matching policy, inconsistent claims or financial rows, non-current participations, missing currency, no FX rate, invalid policy period) or kept and flagged (action 'flagged': loss date outside the policy period, zero or negative earned premium, broker-office client), one row per source table, record and rule, with a plain-language reason. Empty today: no record was excluded or flagged. This view may have zero rows. Always run the MEASURE() query grouped by the requested dimension and return the SQL result, even when it comes back empty. Never wrap in CASE WHEN, never add HAVING, and never substitute a text explanation. An empty result IS the correct answer. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year, Policy ID or Claim ID); never select from two metric views in one FROM clause or mix views in one sub-select. When the two CTEs share no key (e.g. one overall total from each), use CROSS JOIN, not FULL JOIN. Use exact match on dimension values (= 'Mature'), not ILIKE patterns."
 
 source: ${source_catalog}.${source_schema}.excluded_records
 
@@ -33,6 +33,7 @@ dimensions:
       - check
       - data quality check
       - validation rule
+      - check name
   - name: Action
     expr: source.action
     comment: "'excluded' (removed from the loss ratio) or 'flagged' (kept in the loss ratio and listed). To list flagged records filter WHERE `Action` = 'flagged'; to list excluded records filter WHERE `Action` = 'excluded'"
@@ -51,7 +52,7 @@ measures:
       - exceptions
   - name: Excluded Record Count
     expr: COUNT(1) FILTER (WHERE source.action = 'excluded')
-    comment: "Number of record-rule rows removed from the loss ratio"
+    comment: "Number of record-rule rows removed from the loss ratio. To answer 'which records were excluded' or 'which source tables had excluded records', always group by the requested dimensions (Record ID, Source Table, Rule, etc.) and filter on Action = 'excluded'; do not omit the GROUP BY"
     synonyms:
       - excluded records
       - removed records

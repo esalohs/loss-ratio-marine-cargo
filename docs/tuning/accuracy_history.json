@@ -46,5 +46,33 @@
       "correct": 74,
       "n": 112
     }
+  },
+  {
+    "changes": [
+      "Action 1: revised claim_financials Claim Count comment (per-claim average routing)",
+      "Action 2: strengthened claim_financials cross-view comment (IS NOT NULL, aliases, CROSS JOIN, exact match)",
+      "Action 3: revised excluded_records empty-table comment (never CASE WHEN, never HAVING, empty=correct)",
+      "Action 4: synonym on excluded_records Rule (check name)",
+      "Action 5: comment on excluded_records Excluded Record Count (always group by requested dimension)",
+      "Action 6: revised policy Claim Count comment (SUM across policies, use claim_financials for per-claim averages)",
+      "Action 7: comment on policy Policies With Claims (fraction 0-1, do not multiply by 100)",
+      "Action 8: comment on policy Gross Incurred Loss Ratio (HAVING EP<=0, immature year output)",
+      "Action 9: strengthened policy cross-view comment (IS NOT NULL, aliases, CROSS JOIN, exact match)",
+      "Action 10: strengthened cross-view comment on all 3 views (CROSS JOIN for keyless, exact match)"
+    ],
+    "eval_run_id": "01f200a184e2156387b43a7bac06b5ae",
+    "holdout": {
+      "accuracy": 0.7142857142857143,
+      "correct": 25,
+      "n": 35
+    },
+    "iteration": 2,
+    "label": "iteration_2",
+    "started_at": "2026-12-25T20:26:51+00:00",
+    "tuning": {
+      "accuracy": 0.6517857142857143,
+      "correct": 73,
+      "n": 112
+    }
   }
 ]
