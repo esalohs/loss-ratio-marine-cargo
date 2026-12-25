@@ -2,6 +2,8 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-25 | wave d2 | 04 | [Deep EDA](2026-12-25_wd2-04-deep-eda.md) | edit | pass
+* 2026-12-25 | wave d2 | 22 | [Cross-system join proofs](2026-12-25_wd2-22-join-proofs.md) | edit | pass
 * 2026-12-25 | wave d1 | 02 | [Domain research](2026-12-25_wd1-02-domain-research.md) | edit | pass
 * 2026-12-25 | wave d1 | 03 | [Supplemental context](2026-12-25_wd1-03-supplemental-context.md) | edit | pass
 * 2026-12-25 | wave d1 | 20 | [Source inventory and scope proposal](2026-12-25_wd1-20-source-scope.md) | edit | pass

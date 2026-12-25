@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "project": "loss_ratio_marine_cargo",
+  "produced_by": {"session": "22", "run_id": "909590391155733", "written_at": "2026-12-25T00:00:00Z"},
+  "tables": [
+    {"id": "crb_we_di_dev.raw.pas_policy", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "One row per PAS policy", "primary_key": ["policy_id"], "row_count": 219},
+    {"id": "crb_we_di_dev.published.claim_policy", "system": "Claims and policy sources", "layer": "source", "role": "dimension", "grain": "One row per claim-side policy", "primary_key": ["claim_policy_id"], "row_count": 219},
+    {"id": "crb_we_di_dev.published.loss_claims", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "One row per claim", "primary_key": ["claim_id"], "row_count": 223},
+    {"id": "crb_we_di_dev.published.loss_claims_financial_detail", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "One row per claim financial detail (claim, currency, party role relationship)", "primary_key": ["loss_claims_financial_detail_id"], "row_count": 447},
+    {"id": "crb_we_di_dev.raw.client_party", "system": "Claims and policy sources", "layer": "source", "role": "dimension", "grain": "One row per client party", "primary_key": ["party_id"], "row_count": 48},
+    {"id": "crb_we_di_dev.raw.fx_rates", "system": "Claims and policy sources", "layer": "source", "role": "reference", "grain": "One row per currency, rate type and effective date", "primary_key": ["currency_code", "rate_type", "effective_date"], "row_count": 30312}
+  ],
+  "joins": []
+}

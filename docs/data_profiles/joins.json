@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "project": "loss_ratio_marine_cargo",
+  "produced_by": {"session": "04", "run_id": "909590391155733", "written_at": "2026-12-25T06:47:01Z"},
+  "tables": [
+    {"id": "crb_we_di_dev.raw.pas_policy", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "one row per PAS policy (premium record)", "primary_key": ["policy_id"], "row_count": 219, "exact": true, "profile": "docs/data_profiles/pas_policy.md"},
+    {"id": "crb_we_di_dev.published.claim_policy", "system": "Claims and policy sources", "layer": "source", "role": "bridge", "grain": "one row per claim-side policy register entry, linked to one PAS policy", "primary_key": ["claim_policy_id"], "row_count": 219, "exact": true, "profile": "docs/data_profiles/claim_policy.md"},
+    {"id": "crb_we_di_dev.published.loss_claims", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "one row per claim", "primary_key": ["claim_id"], "row_count": 223, "exact": true, "profile": "docs/data_profiles/loss_claims.md"},
+    {"id": "crb_we_di_dev.published.loss_claims_financial_detail", "system": "Claims and policy sources", "layer": "source", "role": "fact", "grain": "one row per claim participation financial position (claim x currency x party role), valued as of 2026-12-20", "primary_key": ["loss_claims_financial_detail_id"], "row_count": 447, "exact": true, "profile": "docs/data_profiles/loss_claims_financial_detail.md"},
+    {"id": "crb_we_di_dev.raw.client_party", "system": "Claims and policy sources", "layer": "source", "role": "dimension", "grain": "one row per client party", "primary_key": ["party_id"], "row_count": 48, "exact": true, "profile": "docs/data_profiles/client_party.md"},
+    {"id": "crb_we_di_dev.raw.fx_rates", "system": "Claims and policy sources", "layer": "source", "role": "reference", "grain": "one row per currency, rate type and effective date", "primary_key": ["currency_code", "rate_type", "effective_date"], "row_count": 30312, "exact": true, "profile": "docs/data_profiles/fx_rates.md"}
+  ],
+  "joins": [
+    {
+      "id": "lc_claim_policy", "scope": "within_system",
+      "left": {"table": "crb_we_di_dev.published.loss_claims", "columns": ["claim_policy_id"]},
+      "right": {"table": "crb_we_di_dev.published.claim_policy", "columns": ["claim_policy_id"]},
+      "match": "equality", "cardinality": "many_to_one",
+      "measures": {"left_rows": 223, "right_rows": 219, "left_orphan_rows": 0, "left_orphan_rate": 0.0, "max_left_rows_per_key": 4, "max_right_rows_per_key": 1, "matched_keys": 209, "right_keys": 219, "right_unreferenced_keys": 10, "right_unreferenced_rate": 0.0457, "exact": true},
+      "query": "WITH l AS (SELECT claim_policy_id AS k, count(*) AS n FROM crb_we_di_dev.published.loss_claims GROUP BY claim_policy_id), r AS (SELECT claim_policy_id AS k, count(*) AS n FROM crb_we_di_dev.published.claim_policy GROUP BY claim_policy_id) SELECT max(l.n) AS max_left_rows_per_key, max(r.n) AS max_right_rows_per_key, count(*) AS matched_keys FROM l JOIN r ON l.k = r.k",
+      "status": "proven",
+      "notes": "10 claim_policy rows (nil-claim policies) have no claim; keep them for premium."
+    },
+    {
+      "id": "claim_policy_pas_policy", "scope": "within_system",
+      "left": {"table": "crb_we_di_dev.published.claim_policy", "columns": ["pas_policy_id"]},
+      "right": {"table": "crb_we_di_dev.raw.pas_policy", "columns": ["policy_id"]},
+      "match": "equality", "cardinality": "one_to_one",
+      "measures": {"left_rows": 219, "right_rows": 219, "left_orphan_rows": 0, "left_orphan_rate": 0.0, "max_left_rows_per_key": 1, "max_right_rows_per_key": 1, "matched_keys": 219, "right_keys": 219, "right_unreferenced_keys": 0, "right_unreferenced_rate": 0.0, "exact": true},
+      "query": "WITH l AS (SELECT pas_policy_id AS k, count(*) AS n FROM crb_we_di_dev.published.claim_policy GROUP BY pas_policy_id), r AS (SELECT policy_id AS k, count(*) AS n FROM crb_we_di_dev.raw.pas_policy GROUP BY policy_id) SELECT max(l.n) AS max_left_rows_per_key, max(r.n) AS max_right_rows_per_key, count(*) AS matched_keys FROM l JOIN r ON l.k = r.k",
+      "status": "proven"
+    },
+    {
+      "id": "lcfd_loss_claims", "scope": "within_system",
+      "left": {"table": "crb_we_di_dev.published.loss_claims_financial_detail", "columns": ["claim_id"]},
+      "right": {"table": "crb_we_di_dev.published.loss_claims", "columns": ["claim_id"]},
+      "match": "equality", "cardinality": "many_to_one",
+      "measures": {"left_rows": 447, "right_rows": 223, "left_orphan_rows": 0, "left_orphan_rate": 0.0, "max_left_rows_per_key": 4, "max_right_rows_per_key": 1, "matched_keys": 223, "right_keys": 223, "right_unreferenced_keys": 0, "right_unreferenced_rate": 0.0, "exact": true},
+      "query": "WITH l AS (SELECT claim_id AS k, count(*) AS n FROM crb_we_di_dev.published.loss_claims_financial_detail GROUP BY claim_id), r AS (SELECT claim_id AS k, count(*) AS n FROM crb_we_di_dev.published.loss_claims GROUP BY claim_id) SELECT max(l.n) AS max_left_rows_per_key, max(r.n) AS max_right_rows_per_key, count(*) AS matched_keys FROM l JOIN r ON l.k = r.k",
+      "status": "proven"
+    },
+    {
+      "id": "lc_client_party", "scope": "within_system",
+      "left": {"table": "crb_we_di_dev.published.loss_claims", "columns": ["client_party_id"]},
+      "right": {"table": "crb_we_di_dev.raw.client_party", "columns": ["party_id"]},
+      "match": "equality", "cardinality": "many_to_one",
+      "measures": {"left_rows": 223, "right_rows": 48, "left_orphan_rows": 0, "left_orphan_rate": 0.0, "max_left_rows_per_key": 16, "max_right_rows_per_key": 1, "matched_keys": 43, "right_keys": 48, "right_unreferenced_keys": 5, "right_unreferenced_rate": 0.1042, "exact": true},
+      "query": "WITH l AS (SELECT client_party_id AS k, count(*) AS n FROM crb_we_di_dev.published.loss_claims GROUP BY client_party_id), r AS (SELECT party_id AS k, count(*) AS n FROM crb_we_di_dev.raw.client_party GROUP BY party_id) SELECT max(l.n) AS max_left_rows_per_key, max(r.n) AS max_right_rows_per_key, count(*) AS matched_keys FROM l JOIN r ON l.k = r.k",
+      "status": "proven",
+      "notes": "5 client parties have no claim."
+    },
+    {
+      "id": "lcfd_fx_rates", "scope": "within_system",
+      "left": {"table": "crb_we_di_dev.published.loss_claims_financial_detail", "columns": ["currency_code"], "as_of_column": "valued_as_of"},
+      "right": {"table": "crb_we_di_dev.raw.fx_rates", "columns": ["currency_code"], "filter": "rate_type = 'ECLIPSE'", "as_of_column": "effective_date"},
+      "match": "as_of", "cardinality": "many_to_one",
+      "measures": {"left_rows": 447, "right_rows": 30312, "left_orphan_rows": 0, "left_orphan_rate": 0.0, "max_left_rows_per_key": 167, "max_right_rows_per_key": 1, "matched_keys": 3, "right_keys": 3, "right_unreferenced_keys": 0, "right_unreferenced_rate": 0.0, "exact": true},
+      "query": "WITH lft AS (SELECT monotonically_increasing_id() AS rid, currency_code AS ccy, valued_as_of AS d FROM crb_we_di_dev.published.loss_claims_financial_detail), fx AS (SELECT currency_code, effective_date FROM crb_we_di_dev.raw.fx_rates WHERE rate_type = 'ECLIPSE'), pick AS (SELECT lft.rid, lft.ccy, lft.d, max(fx.effective_date) AS fx_date FROM lft LEFT JOIN fx ON fx.currency_code = lft.ccy AND fx.effective_date <= lft.d GROUP BY lft.rid, lft.ccy, lft.d), m AS (SELECT p.rid, p.ccy, p.fx_date, count(fx.currency_code) AS right_rows FROM pick p LEFT JOIN fx ON fx.currency_code = p.ccy AND fx.effective_date = p.fx_date GROUP BY p.rid, p.ccy, p.fx_date), lk AS (SELECT ccy, fx_date, count(*) AS n FROM m WHERE fx_date IS NOT NULL GROUP BY ccy, fx_date) SELECT (SELECT count(*) FROM m) AS left_rows, (SELECT count_if(fx_date IS NULL) FROM m) AS orphan_rows, (SELECT max(n) FROM lk) AS max_left_rows_per_key, (SELECT max(right_rows) FROM m WHERE fx_date IS NOT NULL) AS max_right_rows_per_key, (SELECT count(*) FROM lk) AS matched_keys, (SELECT count(DISTINCT currency_code) FROM fx) AS right_currencies, (SELECT count(DISTINCT currency_code) FROM fx WHERE currency_code NOT IN (SELECT ccy FROM lft)) AS unreferenced_currencies, (SELECT count(*) FROM crb_we_di_dev.raw.fx_rates) AS right_rows_total",
+      "status": "proven",
+      "notes": "rate_type ECLIPSE chosen (the rate type claims_stats_policy_summary uses); rate type is an open Gate 1 question. Latest effective_date <= valued_as_of. Keys counted as (currency_code, resolved effective_date); right_keys and unreferenced keys are distinct currencies with ECLIPSE rates. right_rows is the whole fx_rates table."
+    },
+    {
+      "id": "pas_policy_fx_rates", "scope": "within_system",
+      "left": {"table": "crb_we_di_dev.raw.pas_policy", "columns": ["currency_code"], "as_of_column": "inception"},
+      "right": {"table": "crb_we_di_dev.raw.fx_rates", "columns": ["currency_code"], "filter": "rate_type = 'ECLIPSE'", "as_of_column": "effective_date"},
+      "match": "as_of", "cardinality": "many_to_one",
+      "measures": {"left_rows": 219, "right_rows": 30312, "left_orphan_rows": 0, "left_orphan_rate": 0.0, "max_left_rows_per_key": 44, "max_right_rows_per_key": 1, "matched_keys": 6, "right_keys": 3, "right_unreferenced_keys": 2, "right_unreferenced_rate": 0.6667, "exact": true},
+      "query": "WITH lft AS (SELECT monotonically_increasing_id() AS rid, currency_code AS ccy, inception AS d FROM crb_we_di_dev.raw.pas_policy), fx AS (SELECT currency_code, effective_date FROM crb_we_di_dev.raw.fx_rates WHERE rate_type = 'ECLIPSE'), pick AS (SELECT lft.rid, lft.ccy, lft.d, max(fx.effective_date) AS fx_date FROM lft LEFT JOIN fx ON fx.currency_code = lft.ccy AND fx.effective_date <= lft.d GROUP BY lft.rid, lft.ccy, lft.d), m AS (SELECT p.rid, p.ccy, p.fx_date, count(fx.currency_code) AS right_rows FROM pick p LEFT JOIN fx ON fx.currency_code = p.ccy AND fx.effective_date = p.fx_date GROUP BY p.rid, p.ccy, p.fx_date), lk AS (SELECT ccy, fx_date, count(*) AS n FROM m WHERE fx_date IS NOT NULL GROUP BY ccy, fx_date) SELECT (SELECT count(*) FROM m) AS left_rows, (SELECT count_if(fx_date IS NULL) FROM m) AS orphan_rows, (SELECT max(n) FROM lk) AS max_left_rows_per_key, (SELECT max(right_rows) FROM m WHERE fx_date IS NOT NULL) AS max_right_rows_per_key, (SELECT count(*) FROM lk) AS matched_keys, (SELECT count(DISTINCT currency_code) FROM fx) AS right_currencies, (SELECT count(DISTINCT currency_code) FROM fx WHERE currency_code NOT IN (SELECT ccy FROM lft)) AS unreferenced_currencies, (SELECT count(*) FROM crb_we_di_dev.raw.fx_rates) AS right_rows_total",
+      "status": "proven",
+      "notes": "rate_type ECLIPSE chosen (the rate type claims_stats_policy_summary uses); rate type is an open Gate 1 question. Latest effective_date <= inception. All 219 policies are USD (rate 1.0), so GBP and EUR are unreferenced. Keys counted as (currency_code, resolved effective_date); right_keys and unreferenced keys are distinct currencies with ECLIPSE rates. right_rows is the whole fx_rates table."
+    }
+  ],
+  "lineage": []
+}
