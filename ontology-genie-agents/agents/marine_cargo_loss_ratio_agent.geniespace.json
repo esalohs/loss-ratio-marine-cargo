@@ -2637,6 +2637,14 @@
           "ORDER BY `Underwriting Year`"
         ]
       }
+    ],
+    "text_instructions": [
+      {
+        "content": [
+          "For the single largest or top N claims, always include Claim ID in the SELECT and GROUP BY together with any requested policy columns"
+        ],
+        "id": "c086c407da44535193c7a6669c831f49"
+      }
     ]
   },
   "version": 2

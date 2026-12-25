@@ -45,13 +45,15 @@ dimensions:
       date_format: year_month_day
   - name: Is Immature
     expr: source.is_immature
-    comment: "True when the underwriting year is one of the latest two at the valuation date (claims still developing; 2025 and 2026 today). For one total over all developing years, filter WHERE `Is Immature` = true without grouping by Underwriting Year. To show paid and outstanding for developing years, filter WHERE `Is Immature` = true and group by Underwriting Year"
+    comment: "True when the underwriting year is one of the latest two at the valuation date (claims still developing; 2025 and 2026 today). For one total over all developing years, filter WHERE `Is Immature` = true without grouping by Underwriting Year. To total paid and outstanding for the developing years, filter WHERE `Is Immature` = true; group by Underwriting Year only when the question asks per year. Use this column for filtering; to label years in output use Maturity Status"
   - name: Maturity Status
     expr: CASE WHEN source.is_immature THEN 'Immature' ELSE 'Mature' END
-    comment: "'Immature' for the latest two underwriting years at the valuation date, else 'Mature'"
+    comment: "'Immature' for the latest two underwriting years at the valuation date, else 'Mature'. Use this column to mark or label which years are immature in a listing"
     synonyms:
       - development status
       - immature year
+      - marking immature years
+      - immature flag label
   - name: Valuation Date
     expr: source.valuation_date
     comment: "Claims valuation date to which premium is earned and claims are valued. One date applies to every policy; to show it, group by Valuation Date with the Policy Count measure"
@@ -107,7 +109,7 @@ measures:
       abbreviation: compact
   - name: Outstanding Reserves
     expr: SUM(source.outstanding_usd)
-    comment: "Outstanding case reserves including allocated claims expenses, USD. IBNR excluded"
+    comment: "Outstanding case reserves including allocated claims expenses, USD. IBNR excluded. For case reserves by year of account listing only years with claims, use the claim_financials view"
     synonyms:
       - Outstanding
       - Case Reserves
@@ -137,7 +139,7 @@ measures:
       abbreviation: compact
   - name: Incurred Losses
     expr: SUM(source.incurred_usd)
-    comment: "Gross incurred losses = paid + outstanding case reserves (both including allocated claims expenses) - salvage and subrogation, USD. IBNR excluded"
+    comment: "Gross incurred losses = paid + outstanding case reserves (both including allocated claims expenses) - salvage and subrogation, USD. IBNR excluded. Nil-claim policies have incurred 0 or null; to find policies with no incurred losses use HAVING COALESCE(MEASURE(`Incurred Losses`), 0) = 0"
     synonyms:
       - Gross Incurred Loss
       - Incurred Claims
@@ -153,8 +155,8 @@ measures:
       - Number of Claims
       - Claims Count
   - name: Claim Frequency
-    expr: CASE WHEN MEASURE(`Policies With Claims`) > 0 THEN CAST(MEASURE(`Claim Count`) AS DOUBLE) / MEASURE(`Policies With Claims`) END
-    comment: "Average number of claims per policy with claims (claim count / policies with claims). Use this instead of a cross-view computation"
+    expr: CASE WHEN MEASURE(`Policy Count`) > 0 THEN CAST(MEASURE(`Claim Count`) AS DOUBLE) / MEASURE(`Policy Count`) END
+    comment: "Claim frequency: distinct claims divided by policies written (Policy Count). Claim Count here equals the distinct claims in claim_financials, so no cross-view query is needed"
   - name: Gross Incurred Loss Ratio
     expr: CASE WHEN MEASURE(`Earned Premium`) > 0 THEN MEASURE(`Incurred Losses`) / MEASURE(`Earned Premium`) END
     comment: "Fraction 0-1 (not a percentage value): summed incurred losses over summed earned premium for the group, never an average of policy ratios. Null where earned premium is zero or less. Recent underwriting years are immature: the ratio exists but may still change materially. When asked which years have no calculable ratio, return Earned Premium next to this ratio. To find years where the ratio cannot be calculated, return Underwriting Year, Earned Premium and this ratio, and filter with HAVING Earned Premium <= 0 OR Earned Premium IS NULL. For a year that just started (e.g. 2026), include Is Immature and Earned Premium in the output"

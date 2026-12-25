@@ -2,7 +2,7 @@
 # Exceptions grain: one source row = one excluded or flagged record per rule (published excluded_records).
 # 0 rows today (every rule passed). No joins: the policy_id and claim_id links cannot be verified on 0 rows.
 version: 1.1
-comment: "Records removed from the loss ratio (action 'excluded': claims with no matching policy, inconsistent claims or financial rows, non-current participations, missing currency, no FX rate, invalid policy period) or kept and flagged (action 'flagged': loss date outside the policy period, zero or negative earned premium, broker-office client), one row per source table, record and rule, with a plain-language reason. Empty today: no record was excluded or flagged. This view may have zero rows. Always run the MEASURE() query grouped by the requested dimension and return the SQL result, even when it comes back empty. Never wrap in CASE WHEN, never add HAVING, and never substitute a text explanation. An empty result IS the correct answer. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year, Policy ID or Claim ID); never select from two metric views in one FROM clause or mix views in one sub-select. When the two CTEs share no key (e.g. one overall total from each), use CROSS JOIN, not FULL JOIN. Use exact match on dimension values (= 'Mature'), not ILIKE patterns. Return only the columns the question asks for — no extra diagnostic or intermediate columns. If a CTE needs only one measure (e.g. a total), SELECT that single MEASURE() column plus the join key, nothing else."
+comment: "Records removed from the loss ratio (action 'excluded': claims with no matching policy, inconsistent claims or financial rows, non-current participations, missing currency, no FX rate, invalid policy period) or kept and flagged (action 'flagged': loss date outside the policy period, zero or negative earned premium, broker-office client), one row per source table, record and rule, with a plain-language reason. Empty today: no record was excluded or flagged. This view may have zero rows. Always SELECT the requested dimensions plus a count measure (Exception Record Count, or Excluded Record Count / Flagged Record Count when the question names the action) in one flat MEASURE() query; do not drop the measure, do not wrap the query in a sub-select, and do not add filters or columns the question does not ask for. Never substitute a text explanation. An empty result is the correct answer. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year, Policy ID or Claim ID); never select from two metric views in one FROM clause or mix views in one sub-select. When the two CTEs share no key (e.g. one overall total from each), use CROSS JOIN, not FULL JOIN. Use exact match on dimension values (= 'Mature'), not ILIKE patterns. Return only the columns the question asks for — no extra diagnostic or intermediate columns. If a CTE needs only one measure (e.g. a total), SELECT that single MEASURE() column plus the join key, nothing else."
 
 source: ${source_catalog}.${source_schema}.excluded_records
 
@@ -27,13 +27,16 @@ dimensions:
       - UWY
   - name: Rule
     expr: source.rule
-    comment: "Data quality rule that excluded or flagged the record, e.g. 'earned_premium_positive' for zero or negative earned premium. To find the records or years hit by one rule, filter WHERE `Rule` = '<rule name>'"
+    comment: "Data quality rule code that excluded or flagged the record. Filter on the Rule code, never on Reason text. Codes written by the pipeline: excluded = 'policy_period_valid' (policy has no inception date or expires before it incepts), 'policy_currency_present' (policy has no currency), 'policy_fx_rate_found' (no USD rate for the policy currency), 'class_of_business_not_cargo' (policy is not marine cargo), 'claim_policy_matched' (claim does not match a valid policy), 'claim_consistent' (claim marked inconsistent), 'financial_claim_matched' (financial row does not match a kept claim), 'financial_is_current' (financial row is not the current participation), 'financial_consistent' (financial row marked inconsistent), 'financial_currency_present' (financial row has no currency), 'financial_fx_rate_found' (no USD rate for the financial row currency); flagged = 'earned_premium_positive' (zero or negative earned premium), 'claim_loss_date_in_period' (loss date outside the policy period), 'claim_client_not_broker_office' (client is a broker office). To find the records or years hit by one rule, filter WHERE `Rule` = '<rule code>'"
     synonyms:
       - exclusion rule
       - check
       - data quality check
       - validation rule
       - check name
+      - no matching policy
+      - loss date outside policy period
+      - zero or negative earned premium
   - name: Action
     expr: source.action
     comment: "'excluded' (removed from the loss ratio) or 'flagged' (kept in the loss ratio and listed). To list flagged records filter WHERE `Action` = 'flagged'; to list excluded records filter WHERE `Action` = 'excluded'"
@@ -61,9 +64,14 @@ measures:
     comment: "Number of record-rule rows kept in the loss ratio but flagged"
     synonyms:
       - flagged records
-  - name: Has Exceptions
-    expr: CASE WHEN COUNT(1) > 0 THEN 'Yes' ELSE 'No' END
-    comment: "Whether any excluded or flagged records exist. Use this to answer yes/no questions about whether exceptions exist for a given scope; it always returns a row even when the table is empty"
+  - name: Excluded Share
+    expr: MEASURE(`Excluded Record Count`) / NULLIF(MEASURE(`Exception Record Count`), 0)
+    comment: "Fraction 0-1 of exception rows that were excluded rather than flagged; null when there are no exceptions"
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 2
   - name: Affected Claim Count
     expr: COUNT(DISTINCT source.claim_id)
     comment: "Number of distinct claims with at least one excluded or flagged record"

@@ -100,5 +100,34 @@
       "correct": 65,
       "n": 112
     }
+  },
+  {
+    "changes": [
+      "Action 1 (R1): removed Has Exceptions measure from excluded_records",
+      "Action 2: revised excluded_records Rule comment with pipeline codes, added synonyms 'no matching policy', 'loss date outside policy period', 'zero or negative earned premium'",
+      "Action 3: revised excluded_records view comment (always SELECT dims plus count measure, no sub-select, no extra filters/columns)",
+      "Action 4: new excluded_records measure Excluded Share (fraction excluded vs total exceptions)",
+      "Action 5 (R2): revised policy Is Immature comment (group by UWY only when asked per year; use Maturity Status for labels)",
+      "Action 6: Maturity Status comment + synonyms 'marking immature years', 'immature flag label'; Is Immature routing note",
+      "Action 7: policy Claim Frequency redefined as claims / Policy Count",
+      "Action 8: policy Outstanding Reserves comment (case reserves by year -> claim_financials)",
+      "Action 9: policy Incurred Losses comment (COALESCE for nil incurred)",
+      "Action 10: claim_financials Average Severity Per Claim comment (also return Claim Count)",
+      "Action 11 (step 9): agent text instruction for top-N Claim ID GROUP BY"
+    ],
+    "eval_run_id": "01f200ae3238131e92a28a1b9a406883",
+    "holdout": {
+      "accuracy": 0.6285714285714286,
+      "correct": 22,
+      "n": 35
+    },
+    "iteration": 4,
+    "label": "iteration_4",
+    "started_at": "2026-12-25T21:57:36.802766+00:00",
+    "tuning": {
+      "accuracy": 0.5625,
+      "correct": 63,
+      "n": 112
+    }
   }
 ]

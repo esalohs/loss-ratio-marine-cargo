@@ -133,7 +133,7 @@ measures:
       abbreviation: compact
   - name: Average Severity Per Claim
     expr: CASE WHEN MEASURE(`Claim Count`) > 0 THEN MEASURE(`Incurred Losses`) / MEASURE(`Claim Count`) END
-    comment: "Average incurred loss per distinct claim. Use this for severity comparisons instead of computing the ratio in a cross-view query"
+    comment: "Average incurred loss per distinct claim. Use this for severity comparisons instead of computing the ratio in a cross-view query. When severity is asked alongside counts, also return Claim Count"
     format:
       type: currency
       currency_code: USD
