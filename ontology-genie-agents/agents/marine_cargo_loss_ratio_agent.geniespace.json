@@ -1,0 +1,114 @@
+{
+  "config": {
+    "sample_questions": [
+      {
+        "id": "00b8fb182ce156f8a6d5f65b54dcb030",
+        "question": [
+          "What is the gross incurred loss ratio by underwriting year?"
+        ]
+      },
+      {
+        "id": "03dbaafe012f53389abdc491ccd77755",
+        "question": [
+          "What are earned premium and gross written premium by underwriting year?"
+        ]
+      },
+      {
+        "id": "1e625038eb565bc5aa4396d04d42b4e5",
+        "question": [
+          "What is the overall gross incurred loss ratio for mature versus immature underwriting years?"
+        ]
+      },
+      {
+        "id": "502d439a98b65c2dbd59526b41254f38",
+        "question": [
+          "What are incurred losses in USD by claim currency?"
+        ]
+      },
+      {
+        "id": "6000346c456053d4be14f2d2651514fb",
+        "question": [
+          "How many records were excluded or flagged from the loss ratio, and why?"
+        ]
+      },
+      {
+        "id": "87bf226be6b0560b93dbedac20999200",
+        "question": [
+          "How many open claims are there by underwriting year?"
+        ]
+      },
+      {
+        "id": "c54800d8be29580395e3d40167109031",
+        "question": [
+          "How does the written premium loss ratio compare with the earned premium loss ratio by underwriting year?"
+        ]
+      },
+      {
+        "id": "d7766ee81fcd59e9a53c022a652f532c",
+        "question": [
+          "How many policies had no claims in each underwriting year?"
+        ]
+      },
+      {
+        "id": "d79c02e27afa5cfda89ae22296d33626",
+        "question": [
+          "How do paid losses compare with outstanding reserves by underwriting year?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials"
+      },
+      {
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records"
+      },
+      {
+        "identifier": "${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy"
+      }
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [
+      {
+        "id": "8472ebf6dd795064afc870133a69b485",
+        "question": [
+          "Which 5 policies have the highest incurred losses, and what is each one's gross incurred loss ratio?"
+        ],
+        "sql": [
+          "WITH by_policy AS (\n",
+          "  SELECT `Policy Number`, `Underwriting Year`, MEASURE(`Incurred Losses`) AS incurred_losses,\n",
+          "    MEASURE(`Earned Premium`) AS earned_premium, MEASURE(`Gross Incurred Loss Ratio`) AS loss_ratio\n",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy\n",
+          "  GROUP BY ALL\n",
+          ")\n",
+          "SELECT *, RANK() OVER (ORDER BY incurred_losses DESC) AS incurred_rank\n",
+          "FROM by_policy\n",
+          "QUALIFY incurred_rank <= 5\n",
+          "ORDER BY incurred_rank"
+        ]
+      },
+      {
+        "id": "e308cd5b0b9a544092535a8a57a04b96",
+        "question": [
+          "How did the gross incurred loss ratio change from each underwriting year to the next?"
+        ],
+        "sql": [
+          "WITH by_year AS (\n",
+          "  SELECT `Underwriting Year`, MEASURE(`Gross Incurred Loss Ratio`) AS loss_ratio\n",
+          "  FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy\n",
+          "  GROUP BY ALL\n",
+          ")\n",
+          "SELECT `Underwriting Year`, loss_ratio,\n",
+          "  LAG(loss_ratio) OVER (ORDER BY `Underwriting Year`) AS previous_year_loss_ratio,\n",
+          "  loss_ratio - LAG(loss_ratio) OVER (ORDER BY `Underwriting Year`) AS change_vs_previous_year\n",
+          "FROM by_year\n",
+          "ORDER BY `Underwriting Year`"
+        ]
+      }
+    ]
+  },
+  "version": 2
+}

@@ -2,6 +2,8 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-25 | wave 4 | 08 | [Genie Agent Curation](2026-12-25_w4-08-agent-curation.md) | edit | pass
+* 2026-12-25 | wave 4 | 07 | [UC Pages Registration](2026-12-25_w4-07-uc-pages.md) | edit | pass
 * 2026-12-25 | wave 3 | 06 | [Metric View Registration & Smoke Tests](2026-12-25_w3-06-metric-view-registration.md) | edit | pass
 * 2026-12-25 | wave 2 | 05 | [Metric View YAML Synthesis](2026-12-25_w2-05-metric-view-synthesis.md) | edit | pass
 * 2026-12-25 | wave d8 | G2 | [Record Gate 2 answers](2026-12-25_wd8-G2-record-gate2.md) | edit | pass

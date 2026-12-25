@@ -1,0 +1,23 @@
+domains:
+- name: marine_cargo_loss_ratio
+  description: Gross incurred loss ratio for the marine cargo portfolio by underwriting
+    year (proposal; creating Unity Catalog domains is opt-in by the owner)
+  subdomains:
+  - name: claims
+    description: 'Claim financial positions: paid, outstanding, recoveries, incurred
+      and claim counts (loss side of the loss ratio)'
+    metric_views:
+    - mv_marine_cargo_loss_ratio_claim_financials
+    agent: marine_cargo_loss_ratio_agent
+  - name: data_quality_controls
+    description: Records excluded from or flagged in the loss ratio, with the rule
+      and reason
+    metric_views:
+    - mv_marine_cargo_loss_ratio_excluded_records
+    agent: marine_cargo_loss_ratio_agent
+  - name: underwriting
+    description: Policies, written and earned premium, and the underwriting year (premium
+      side of the loss ratio)
+    metric_views:
+    - mv_marine_cargo_loss_ratio_policy
+    agent: marine_cargo_loss_ratio_agent
