@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "project": "loss_ratio_marine_cargo",
+  "produced_by": {"session": "28", "run_id": "162490894450534", "written_at": "2026-12-25T17:10:00Z"},
+  "tables": [
+    {"id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.policy_loss_ratio", "system": "Claims and policy sources", "layer": "published", "role": "fact", "grain": "one row per marine cargo policy, valued 2026-12-20 (premium and claims, USD)", "primary_key": ["policy_id"], "row_count": 219, "exact": true, "profile": "docs/data_profiles/published/policy_loss_ratio.md"},
+    {"id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.claim_financials", "system": "Claims and policy sources", "layer": "published", "role": "fact", "grain": "one row per claim participation financial position (claim x participation x currency), valued 2026-12-20", "primary_key": ["loss_claims_financial_detail_id"], "row_count": 447, "exact": true, "profile": "docs/data_profiles/published/claim_financials.md"},
+    {"id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.loss_ratio_by_year_class", "system": "Claims and policy sources", "layer": "published", "role": "other", "grain": "one row per row_type x underwriting_year x class_of_business (class rows, year totals, portfolio total)", "primary_key": ["row_type", "underwriting_year", "class_of_business"], "row_count": 13, "exact": true, "profile": "docs/data_profiles/published/loss_ratio_by_year_class.md"},
+    {"id": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.excluded_records", "system": "Claims and policy sources", "layer": "published", "role": "audit", "grain": "one row per source_table x record_id x rule", "primary_key": ["source_table", "record_id", "rule"], "row_count": 0, "exact": true, "profile": "docs/data_profiles/published/excluded_records.md"}
+  ],
+  "joins": [
+    {
+      "id": "claim_financials_policy_loss_ratio", "scope": "within_system",
+      "left": {"table": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.claim_financials", "columns": ["policy_id"]},
+      "right": {"table": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.policy_loss_ratio", "columns": ["policy_id"]},
+      "match": "equality", "cardinality": "many_to_one",
+      "measures": {"left_rows": 447, "right_rows": 219, "left_orphan_rows": 0, "left_orphan_rate": 0.0, "max_left_rows_per_key": 8, "max_right_rows_per_key": 1, "matched_keys": 209, "right_keys": 219, "right_unreferenced_keys": 10, "right_unreferenced_rate": 0.0457, "exact": true},
+      "query": "WITH l AS (SELECT policy_id AS k, count(*) AS n FROM crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.claim_financials GROUP BY policy_id), r AS (SELECT policy_id AS k, count(*) AS n FROM crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.policy_loss_ratio GROUP BY policy_id) SELECT max(l.n) AS max_left_rows_per_key, max(r.n) AS max_right_rows_per_key, count(*) AS matched_keys FROM l JOIN r ON l.k = r.k",
+      "status": "proven",
+      "notes": "10 nil-claim policies have no claim_financials row; keep them for premium. Premium fans out if read through claim_financials."
+    },
+    {
+      "id": "policy_loss_ratio_loss_ratio_by_year_class", "scope": "within_system",
+      "left": {"table": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.policy_loss_ratio", "columns": ["underwriting_year", "class_of_business"]},
+      "right": {"table": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.loss_ratio_by_year_class", "columns": ["underwriting_year", "class_of_business"]},
+      "match": "equality", "cardinality": "many_to_one",
+      "measures": {"left_rows": 219, "right_rows": 13, "left_orphan_rows": 0, "left_orphan_rate": 0.0, "max_left_rows_per_key": 44, "max_right_rows_per_key": 1, "matched_keys": 6, "right_keys": 6, "right_unreferenced_keys": 0, "right_unreferenced_rate": 0.0, "exact": true},
+      "query": "WITH l AS (SELECT struct(underwriting_year, class_of_business) AS k, count(*) AS n FROM crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.policy_loss_ratio GROUP BY 1), r AS (SELECT struct(underwriting_year, class_of_business) AS k, count(*) AS n FROM crb_we_marine_uat.dev_ethan_lee_marine_cargo_published.loss_ratio_by_year_class WHERE row_type = 'class' GROUP BY 1) SELECT max(l.n) AS max_left_rows_per_key, max(r.n) AS max_right_rows_per_key, count(*) AS matched_keys FROM l JOIN r ON l.k = r.k",
+      "status": "proven",
+      "notes": "Right side only with row_type = 'class' (6 of the 13 rows; right_keys and matched_keys count those). A reconciliation check of the aggregate, not a modeling join."
+    }
+  ]
+}

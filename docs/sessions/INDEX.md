@@ -2,6 +2,8 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-25 | wave d7 | 26 | [Reconcile against controls; Gate 2 review package](2026-12-25_wd7-26-reconciliation.md) | edit | pass
+* 2026-12-25 | wave d7 | 28 | [Profile the published tables for the semantic layer](2026-12-25_wd7-28-profile-published.md) | edit | pass
 * 2026-12-25 | wave d6 | 25 | [Deploy and run the pipeline, fix until stable](2026-12-25_wd6-25-pipeline-converge.md) | converge | pass
 * 2026-12-25 | wave d5 | 24 | [Author the transform and published pipeline](2026-12-25_wd5-24-pipeline-authoring.md) | edit | pass
 * 2026-12-25 | wave d4 | G1 | [Record Gate 1 answers (round 2 recorded)](2026-12-25_wd4-G1-record-gate1-round2-recorded.md) | edit | pass
