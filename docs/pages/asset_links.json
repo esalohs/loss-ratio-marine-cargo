@@ -1,0 +1,30 @@
+{
+  "581e22b7-7454-4f27-ab12-161d69f5f646": {
+    "RELATED_ASSETS": {
+      "ASSET_TYPE_UC_TABLE:crb_we_marine_uat.dev_ethan_lee_published_v2.mv_marine_cargo_loss_ratio_claims": "62d1657d-fcd0-4b68-8573-85c4adc7403b",
+      "ASSET_TYPE_UC_TABLE:crb_we_marine_uat.dev_ethan_lee_published_v2.mv_marine_cargo_loss_ratio_client_statement": "93a8e137-de68-4e7b-9f93-0322749a0e4d",
+      "ASSET_TYPE_UC_TABLE:crb_we_marine_uat.dev_ethan_lee_published_v2.mv_marine_cargo_loss_ratio_policy_loss_ratio": "6fe60c0b-c240-4d4d-a010-63eaa275394d",
+      "ASSET_TYPE_WORKSPACE_GENIE_AGENT:01f1fe8c7eff112eaa2e7537beb90e49": "2798f84f-aa2d-4d7b-9a58-f1978618244d"
+    }
+  },
+  "9048d67f-d9c9-4fa4-98e0-37877bcf4c5a": {
+    "RELATED_ASSETS": {
+      "ASSET_TYPE_UC_TABLE:crb_we_marine_uat.dev_ethan_lee_published_v2.mv_marine_cargo_loss_ratio_policy_loss_ratio": "aeb54bbb-614c-489a-9cf1-fbb6d0065281",
+      "ASSET_TYPE_WORKSPACE_GENIE_AGENT:01f1fe8c7eff112eaa2e7537beb90e49": "2c402c76-18bb-4181-a703-8182e6bfd3c3"
+    }
+  },
+  "d0d63bd9-7789-4356-8dc6-e7df105844de": {
+    "RELATED_ASSETS": {
+      "ASSET_TYPE_UC_TABLE:crb_we_marine_uat.dev_ethan_lee_published_v2.mv_marine_cargo_loss_ratio_claims": "5f8afebd-90ef-4043-8c58-e40361bc6ea7",
+      "ASSET_TYPE_UC_TABLE:crb_we_marine_uat.dev_ethan_lee_published_v2.mv_marine_cargo_loss_ratio_client_statement": "8ed5d0b7-cf8e-4a0d-8a35-e5faf4c1299d",
+      "ASSET_TYPE_UC_TABLE:crb_we_marine_uat.dev_ethan_lee_published_v2.mv_marine_cargo_loss_ratio_policy_loss_ratio": "c9eb6986-0052-4de2-a82a-097f9aeaca42",
+      "ASSET_TYPE_WORKSPACE_GENIE_AGENT:01f1fe8c7eff112eaa2e7537beb90e49": "00713e79-b995-49fd-8892-8cdcaf55f364"
+    }
+  },
+  "d433eb26-b325-4492-9c6d-eeb45d2bb090": {
+    "RELATED_ASSETS": {
+      "ASSET_TYPE_UC_TABLE:crb_we_marine_uat.dev_ethan_lee_published_v2.mv_marine_cargo_loss_ratio_client_statement": "a4ddb6c5-7c25-48e8-afbe-33590b64208c",
+      "ASSET_TYPE_WORKSPACE_GENIE_AGENT:01f1fe8c7eff112eaa2e7537beb90e49": "96b747dc-b56c-4fc9-9997-67e365e3539a"
+    }
+  }
+}
