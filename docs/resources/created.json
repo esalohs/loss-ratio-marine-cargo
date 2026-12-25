@@ -539,6 +539,28 @@
       "title": "Underwriting Year",
       "domain": "domains/2f580409-90c9-411e-a608-cec1651846a2",
       "scope": "project"
+    },
+    {
+      "kind": "bundle",
+      "id": "ontology-genie-agents",
+      "target": "dev",
+      "created": true,
+      "by": "agent_deployment",
+      "at": "2026-12-25",
+      "role": "agents",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827"
+    },
+    {
+      "kind": "genie_space",
+      "id": "01f20090667317c8ba2ac16cadf5937e",
+      "target": "dev",
+      "created": true,
+      "by": "agent_deployment",
+      "at": "2026-12-25",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "01f20090667317c8ba2ac16cadf5937e"
     }
   ]
 }
