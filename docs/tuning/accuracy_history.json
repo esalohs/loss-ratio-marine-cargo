@@ -15,5 +15,36 @@
       "correct": 70,
       "n": 112
     }
+  },
+  {
+    "changes": [
+      "Action 1: comment on claim_financials Outstanding Reserves (routing)",
+      "Action 2: comment on claim_financials view (top-N pattern)",
+      "Action 3: synonyms on excluded_records Rule (check, data quality check, validation rule)",
+      "Action 4: synonym on excluded_records Excluded Record Count (removed records)",
+      "Action 5: comment on excluded_records view (empty-table handling)",
+      "Action 6: comment on excluded_records Action dimension (filter values)",
+      "Action 7: comment on excluded_records Policy ID dimension (per-policy filter)",
+      "Action 8: comment on excluded_records Rule dimension (per-rule filter, example name)",
+      "Action 9: comment on policy Claim Count (preferred source for year-of-account)",
+      "Action 10: comment on policy Is Immature (aggregate developing years)",
+      "Action 11: comment on policy Valuation Date (how to show it)",
+      "Action 12: comment on policy Gross Incurred Loss Ratio (edge cases, immature)",
+      "Action 13: cross-view CTE pattern comment on all 3 views"
+    ],
+    "eval_run_id": "01f2009b660b16a9b60d4f10a6408194",
+    "holdout": {
+      "accuracy": 0.6,
+      "correct": 21,
+      "n": 35
+    },
+    "iteration": 1,
+    "label": "iteration_1",
+    "started_at": "2026-12-25T20:10:43+00:00",
+    "tuning": {
+      "accuracy": 0.6607142857142857,
+      "correct": 74,
+      "n": 112
+    }
   }
 ]

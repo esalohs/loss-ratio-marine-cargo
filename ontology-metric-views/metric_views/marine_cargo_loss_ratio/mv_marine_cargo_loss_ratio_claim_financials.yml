@@ -4,7 +4,7 @@
 # so claims are counted with COUNT(DISTINCT claim_id). Premium is not exposed here: it lives at policy grain
 # (mv_marine_cargo_loss_ratio_policy) and would repeat per claim row.
 version: 1.1
-comment: "Claim financial positions (paid, outstanding case reserves, recoveries, incurred) for marine cargo claims, one row per claim participation and currency (447 rows, 223 claims today), valued at the latest claims valuation date. USD amounts use one fixed ECLIPSE rate per currency; native amounts are in the participation currency. Paid and outstanding already include allocated claims expenses; IBNR excluded; gross of outward reinsurance. Claims carry the underwriting year of their policy (inception year), not the loss year. No premium measures: use the policy metric view for loss ratios."
+comment: "Claim financial positions (paid, outstanding case reserves, recoveries, incurred) for marine cargo claims, one row per claim participation and currency (447 rows, 223 claims today), valued at the latest claims valuation date. USD amounts use one fixed ECLIPSE rate per currency; native amounts are in the participation currency. Paid and outstanding already include allocated claims expenses; IBNR excluded; gross of outward reinsurance. Claims carry the underwriting year of their policy (inception year), not the loss year. No premium measures: use the policy metric view for loss ratios. For the single largest or top N claims, use ORDER BY the measure DESC LIMIT N on a GROUP BY ALL query, not a window function. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year, Policy ID or Claim ID); never select from two metric views in one FROM clause or mix views in one sub-select."
 
 source: ${source_catalog}.${source_schema}.claim_financials
 
@@ -102,7 +102,7 @@ measures:
       abbreviation: compact
   - name: Outstanding Reserves
     expr: SUM(source.outstanding_usd)
-    comment: "Outstanding case reserves including allocated claims expenses, USD. IBNR excluded"
+    comment: "Outstanding case reserves including allocated claims expenses, USD. IBNR excluded. Case reserves by underwriting year (year of account) of the claims: totals equal the policy view's Outstanding Reserves, but this view lists only years that have claims and can also split reserves by claim, claim status and currency"
     synonyms:
       - Outstanding
       - Case Reserves

@@ -4,7 +4,7 @@
 # keep their premium in the denominator and premium is never repeated per claim.
 # No joins: claim-level detail lives in mv_marine_cargo_loss_ratio_claim_financials.
 version: 1.1
-comment: "Gross incurred loss ratio by underwriting year and class of business, at policy grain (one row per policy, 219 today including 10 nil-claim policies). Amounts are USD at one fixed ECLIPSE rate per currency, gross of outward reinsurance and before brokerage, IBNR excluded, valued at the latest claims valuation date. Earned premium is pro rata by day from inception to the valuation date (all policies are annual terms; no voyage or declaration data). Only marine cargo exists in the source: no hull and machinery or marine liability business is recorded."
+comment: "Gross incurred loss ratio by underwriting year and class of business, at policy grain (one row per policy, 219 today including 10 nil-claim policies). Amounts are USD at one fixed ECLIPSE rate per currency, gross of outward reinsurance and before brokerage, IBNR excluded, valued at the latest claims valuation date. Earned premium is pro rata by day from inception to the valuation date (all policies are annual terms; no voyage or declaration data). Only marine cargo exists in the source: no hull and machinery or marine liability business is recorded. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year or Policy ID); never select from two metric views in one FROM clause or mix views in one sub-select."
 
 source: ${source_catalog}.${source_schema}.policy_loss_ratio
 
@@ -45,7 +45,7 @@ dimensions:
       date_format: year_month_day
   - name: Is Immature
     expr: source.is_immature
-    comment: "True when the underwriting year is one of the latest two at the valuation date (claims still developing; 2025 and 2026 today)"
+    comment: "True when the underwriting year is one of the latest two at the valuation date (claims still developing; 2025 and 2026 today). For one total over all developing years, filter WHERE `Is Immature` = true without grouping by Underwriting Year"
   - name: Maturity Status
     expr: CASE WHEN source.is_immature THEN 'Immature' ELSE 'Mature' END
     comment: "'Immature' for the latest two underwriting years at the valuation date, else 'Mature'"
@@ -54,7 +54,7 @@ dimensions:
       - immature year
   - name: Valuation Date
     expr: source.valuation_date
-    comment: "Claims valuation date to which premium is earned and claims are valued"
+    comment: "Claims valuation date to which premium is earned and claims are valued. One date applies to every policy; to show it, group by Valuation Date with the Policy Count measure"
     synonyms:
       - as of date
     format:
@@ -148,13 +148,13 @@ measures:
       abbreviation: compact
   - name: Claim Count
     expr: SUM(source.claim_count)
-    comment: "Number of distinct claims on the policies, including claims with zero incurred (each claim belongs to exactly one policy)"
+    comment: "Number of distinct claims on the policies, including claims with zero incurred (each claim belongs to exactly one policy). The preferred claim count by underwriting year (year of account) and by policy"
     synonyms:
       - Number of Claims
       - Claims Count
   - name: Gross Incurred Loss Ratio
     expr: CASE WHEN MEASURE(`Earned Premium`) > 0 THEN MEASURE(`Incurred Losses`) / MEASURE(`Earned Premium`) END
-    comment: "Fraction 0-1 (not a percentage value): summed incurred losses over summed earned premium for the group, never an average of policy ratios. Null where earned premium is zero or less. Recent underwriting years are immature"
+    comment: "Fraction 0-1 (not a percentage value): summed incurred losses over summed earned premium for the group, never an average of policy ratios. Null where earned premium is zero or less. Recent underwriting years are immature: the ratio exists but may still change materially. When asked which years have no calculable ratio, return Earned Premium next to this ratio"
     synonyms:
       - Loss Ratio
       - Incurred Loss Ratio

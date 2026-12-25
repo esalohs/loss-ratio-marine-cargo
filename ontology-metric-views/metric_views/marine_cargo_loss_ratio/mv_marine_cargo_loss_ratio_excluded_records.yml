@@ -2,7 +2,7 @@
 # Exceptions grain: one source row = one excluded or flagged record per rule (published excluded_records).
 # 0 rows today (every rule passed). No joins: the policy_id and claim_id links cannot be verified on 0 rows.
 version: 1.1
-comment: "Records removed from the loss ratio (action 'excluded': claims with no matching policy, inconsistent claims or financial rows, non-current participations, missing currency, no FX rate, invalid policy period) or kept and flagged (action 'flagged': loss date outside the policy period, zero or negative earned premium, broker-office client), one row per source table, record and rule, with a plain-language reason. Empty today: no record was excluded or flagged."
+comment: "Records removed from the loss ratio (action 'excluded': claims with no matching policy, inconsistent claims or financial rows, non-current participations, missing currency, no FX rate, invalid policy period) or kept and flagged (action 'flagged': loss date outside the policy period, zero or negative earned premium, broker-office client), one row per source table, record and rule, with a plain-language reason. Empty today: no record was excluded or flagged. This view may have zero rows; always answer with a MEASURE() query against it even when the result is empty, never with a text-only answer, and never add HAVING ... > 0 to hide empty groups. Cross-view questions: aggregate each metric view in its own CTE with MEASURE() and GROUP BY ALL, then join the CTEs on the shared key (Underwriting Year, Policy ID or Claim ID); never select from two metric views in one FROM clause or mix views in one sub-select."
 
 source: ${source_catalog}.${source_schema}.excluded_records
 
@@ -15,7 +15,7 @@ dimensions:
     comment: "Identifier of the record in its source table"
   - name: Policy ID
     expr: source.policy_id
-    comment: "Policy of the record, when known"
+    comment: "Policy of the record, when known. To check the exceptions of one policy, filter WHERE `Policy ID` = <id> and group by Rule"
   - name: Claim ID
     expr: source.claim_id
     comment: "Claim of the record, when known"
@@ -27,13 +27,15 @@ dimensions:
       - UWY
   - name: Rule
     expr: source.rule
-    comment: "Data quality rule that excluded or flagged the record"
+    comment: "Data quality rule that excluded or flagged the record, e.g. 'earned_premium_positive' for zero or negative earned premium. To find the records or years hit by one rule, filter WHERE `Rule` = '<rule name>'"
     synonyms:
       - exclusion rule
       - check
+      - data quality check
+      - validation rule
   - name: Action
     expr: source.action
-    comment: "'excluded' (removed from the loss ratio) or 'flagged' (kept in the loss ratio and listed)"
+    comment: "'excluded' (removed from the loss ratio) or 'flagged' (kept in the loss ratio and listed). To list flagged records filter WHERE `Action` = 'flagged'; to list excluded records filter WHERE `Action` = 'excluded'"
   - name: Reason
     expr: source.reason
     comment: "Plain-language reason the record was excluded or flagged"
@@ -52,6 +54,7 @@ measures:
     comment: "Number of record-rule rows removed from the loss ratio"
     synonyms:
       - excluded records
+      - removed records
   - name: Flagged Record Count
     expr: COUNT(1) FILTER (WHERE source.action = 'flagged')
     comment: "Number of record-rule rows kept in the loss ratio but flagged"
