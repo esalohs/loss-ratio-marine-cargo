@@ -351,3 +351,46 @@ decisions:
   precedent:
     project: seed_cargo_demo
     decision_id: net_of_reinsurance
+# Round 2 of Gate 1 recorded by session G1 (wave d4, run 162490894450534): approved, no change requests.
+- id: source_table_scope
+  question: Which source tables should the pipeline read?
+  answer:
+  - crb_we_di_dev.raw.pas_policy
+  - crb_we_di_dev.published.claim_policy
+  - crb_we_di_dev.published.loss_claims
+  - crb_we_di_dev.published.loss_claims_financial_detail
+  - crb_we_di_dev.raw.client_party
+  - crb_we_di_dev.raw.fx_rates
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - pipeline_design
+  - t_policy
+  - t_claim
+  - t_claim_financial
+  - t_fx_rate
+  source:
+    kind: review
+    gate: design
+    round: 2
+    file: reviews/gate1-design/round-2/questions.yaml
+  status: current
+- id: valuation_date_rule
+  question: Round 1 chose the claims valuation date. Should it follow the latest claims valuation or stay fixed at 2026-12-20?
+  answer: latest_claims_valuation
+  rationale: Premium and claims stay on one date at every claims revaluation, and a rerun on the same claims data gives the same ratio.
+  depends_on:
+  - all current claim amounts carry one valuation date
+  scope: project
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-25'
+  affects:
+  - t_policy
+  - policy_loss_ratio
+  - loss_ratio_by_year_class
+  source:
+    kind: review
+    gate: design
+    round: 2
+    file: reviews/gate1-design/round-2/questions.yaml
+  status: current
