@@ -2,6 +2,7 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-25 | wave d8 | G2 | [Record Gate 2 answers](2026-12-25_wd8-G2-record-gate2.md) | edit | pass
 * 2026-12-25 | wave d8 | G2 | [Record Gate 2 answers (awaiting Gate 2 review)](2026-12-25_wd8-G2-awaiting-gate2-review.md) | edit | blocked
 * 2026-12-25 | wave d7 | 26 | [Reconcile against controls; Gate 2 review package](2026-12-25_wd7-26-reconciliation.md) | edit | pass
 * 2026-12-25 | wave d7 | 28 | [Profile the published tables for the semantic layer](2026-12-25_wd7-28-profile-published.md) | edit | pass
