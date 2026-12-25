@@ -1,0 +1,389 @@
+# Benchmark questions, view group B (session 10b, wave 6): the second half of
+# ontology-metric-views/metric_views/manifest.json by name:
+#   mv_marine_cargo_loss_ratio_excluded_records, mv_marine_cargo_loss_ratio_policy
+# Single-view questions only (cross-view questions are in cross_view.yml).
+# expected_sql is tokenized (${target_catalog}.${target_schema}); every statement was rendered
+# against docs/registration/resolved_target.json and ran read-only with state SUCCEEDED on 2026-12-25.
+# Splits are assigned by benchmark.assign_splits from the id (none pinned).
+questions:
+  - id: b-001
+    question: What is the loss ratio for the whole marine cargo book?
+    tags: [type:simple, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Incurred Loss Ratio, kpi:loss_ratio]
+    expected_sql: |
+      SELECT MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  - id: b-002
+    question: How many policies are on the book in total, counting the ones that never had a claim?
+    tags: [type:simple, view:mv_marine_cargo_loss_ratio_policy, measure:Policy Count]
+    expected_sql: |
+      SELECT MEASURE(`Policy Count`) AS policy_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  - id: b-003
+    question: Show earned premium next to incurred losses for every underwriting year.
+    tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy, measure:Earned Premium, measure:Incurred Losses, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Earned Premium`) AS earned_premium, MEASURE(`Incurred Losses`) AS incurred_losses
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-004
+    question: Split gross written premium by class of business.
+    tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Written Premium, dimension:Class of Business]
+    expected_sql: |
+      SELECT `Class of Business`, MEASURE(`Gross Written Premium`) AS gross_written_premium
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Class of Business`
+      ORDER BY gross_written_premium DESC
+  - id: b-005
+    question: How many policies had at least one claim, and how many claims were reported, in each underwriting year?
+    tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy, measure:Policies With Claims, measure:Claim Count, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Policies With Claims`) AS policies_with_claims, MEASURE(`Claim Count`) AS claim_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-006
+    question: Which 10 policies have the largest incurred losses, and what is the loss ratio on each?
+    tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy, measure:Incurred Losses, measure:Gross Incurred Loss Ratio, dimension:Policy Number]
+    expected_sql: |
+      SELECT `Policy Number`, MEASURE(`Incurred Losses`) AS incurred_losses, MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Policy Number`
+      ORDER BY incurred_losses DESC
+      LIMIT 10
+  - id: b-007
+    question: How has the paid loss ratio developed from one underwriting year to the next?
+    tags: [type:time, view:mv_marine_cargo_loss_ratio_policy, measure:Paid Loss Ratio, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Paid Loss Ratio`) AS paid_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-008
+    question: Which policies started cover during 2024, and how much premium has each earned?
+    tags: [type:time, view:mv_marine_cargo_loss_ratio_policy, measure:Earned Premium, dimension:Inception Date, dimension:Policy Number]
+    expected_sql: |
+      SELECT `Policy Number`, `Inception Date`, MEASURE(`Earned Premium`) AS earned_premium
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Inception Date` >= DATE'2024-01-01' AND `Inception Date` < DATE'2025-01-01'
+      GROUP BY `Policy Number`, `Inception Date`
+      ORDER BY `Policy Number`
+  - id: b-009
+    question: How many policies came off cover on or before 31 December 2025?
+    tags: [type:time, view:mv_marine_cargo_loss_ratio_policy, measure:Policy Count, dimension:Expiration Date]
+    expected_sql: |
+      SELECT MEASURE(`Policy Count`) AS policy_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Expiration Date` <= DATE'2025-12-31'
+  - id: b-010
+    question: Up to what date are premium earned and claims valued in these figures?
+    tags: [type:time, view:mv_marine_cargo_loss_ratio_policy, measure:Policy Count, dimension:Valuation Date]
+    expected_sql: |
+      SELECT `Valuation Date`, MEASURE(`Policy Count`) AS policy_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Valuation Date`
+  - id: b-011
+    question: What is the loss ratio if we look only at the mature underwriting years?
+    tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Incurred Loss Ratio, dimension:Maturity Status]
+    expected_sql: |
+      SELECT MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Maturity Status` = 'Mature'
+  - id: b-012
+    question: For the years that are still developing, how much has been paid and how much is still held in case reserves?
+    tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy, measure:Paid Losses, measure:Outstanding Reserves, dimension:Is Immature]
+    expected_sql: |
+      SELECT MEASURE(`Paid Losses`) AS paid_losses, MEASURE(`Outstanding Reserves`) AS outstanding_reserves
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Is Immature` = true
+  - id: b-013
+    question: What are the incurred losses and earned premium on policy 91001M21?
+    tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy, measure:Incurred Losses, measure:Earned Premium, dimension:Policy Number]
+    expected_sql: |
+      SELECT MEASURE(`Incurred Losses`) AS incurred_losses, MEASURE(`Earned Premium`) AS earned_premium
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Policy Number` = '91001M21'
+  - id: b-014
+    question: What is the loss ratio on the policy with ID 12024?
+    tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Incurred Loss Ratio, dimension:Policy ID]
+    expected_sql: |
+      SELECT MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Policy ID` = 12024
+  - id: b-015
+    question: On the IUMI basis, what share of written premium has gone to paid plus outstanding claims, by underwriting year?
+    tags: [type:ratio, view:mv_marine_cargo_loss_ratio_policy, measure:Written Premium Loss Ratio, dimension:Underwriting Year, kpi:iumi_loss_ratio]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Written Premium Loss Ratio`) AS written_premium_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-016
+    question: Compare the incurred loss ratio with the paid loss ratio for each underwriting year.
+    tags: [type:ratio, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Incurred Loss Ratio, measure:Paid Loss Ratio, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio, MEASURE(`Paid Loss Ratio`) AS paid_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-017
+    question: What were GWP and EP for UWY 2023?
+    tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Written Premium, measure:Earned Premium, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT MEASURE(`Gross Written Premium`) AS gross_written_premium, MEASURE(`Earned Premium`) AS earned_premium
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Underwriting Year` = 2023
+  - id: b-018
+    question: How much have we got back through salvage and subrogation?
+    tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy, measure:Recoveries]
+    expected_sql: |
+      SELECT MEASURE(`Recoveries`) AS recoveries
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  - id: b-019
+    question: What is the total ALAE on the portfolio, per year of account?
+    tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy, measure:Allocated Claims Expenses, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Allocated Claims Expenses`) AS allocated_claims_expenses
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-020
+    question: Give me the LR for each development status, mature versus immature.
+    tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Incurred Loss Ratio, dimension:Maturity Status]
+    expected_sql: |
+      SELECT `Maturity Status`, MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Maturity Status`
+      ORDER BY `Maturity Status`
+  - id: b-021
+    question: How many policies in each underwriting year never had a claim?
+    tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy, measure:Nil Claim Policy Count, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Nil Claim Policy Count`) AS nil_claim_policy_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-022
+    question: Are there any underwriting years where the loss ratio cannot be calculated because earned premium is zero or negative?
+    tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Incurred Loss Ratio, measure:Earned Premium, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Earned Premium`) AS earned_premium, MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      HAVING MEASURE(`Earned Premium`) <= 0 OR MEASURE(`Earned Premium`) IS NULL
+      ORDER BY `Underwriting Year`
+  - id: b-023
+    question: Do we write any hull or marine liability business, or is it all cargo?
+    tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy, measure:Policy Count, dimension:Class of Business]
+    expected_sql: |
+      SELECT `Class of Business`, MEASURE(`Policy Count`) AS policy_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Class of Business`
+      ORDER BY policy_count DESC
+  - id: b-024
+    question: Which policies have earned premium but no incurred losses at all?
+    tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy, measure:Earned Premium, measure:Incurred Losses, dimension:Policy Number]
+    expected_sql: |
+      SELECT `Policy Number`, MEASURE(`Earned Premium`) AS earned_premium, MEASURE(`Incurred Losses`) AS incurred_losses
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Policy Number`
+      HAVING MEASURE(`Earned Premium`) > 0 AND coalesce(MEASURE(`Incurred Losses`), 0) = 0
+      ORDER BY `Policy Number`
+  - id: b-025
+    question: What is our total gross written premium?
+    tags: [type:simple, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Written Premium]
+    expected_sql: |
+      SELECT MEASURE(`Gross Written Premium`) AS gross_written_premium
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  - id: b-026
+    question: How much is held in outstanding claims reserves across the book?
+    tags: [type:simple, view:mv_marine_cargo_loss_ratio_policy, measure:Outstanding Reserves]
+    expected_sql: |
+      SELECT MEASURE(`Outstanding Reserves`) AS outstanding_reserves
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  - id: b-027
+    question: Show paid losses by underwriting year, marking which years are still immature.
+    tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_policy, measure:Paid Losses, dimension:Underwriting Year, dimension:Maturity Status]
+    expected_sql: |
+      SELECT `Underwriting Year`, `Maturity Status`, MEASURE(`Paid Losses`) AS paid_losses
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`, `Maturity Status`
+      ORDER BY `Underwriting Year`
+  - id: b-028
+    question: How did the loss ratio change between the 2023 and 2024 underwriting years?
+    tags: [type:time, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Incurred Loss Ratio, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Underwriting Year` IN (2023, 2024)
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-029
+    question: How many policies are still on cover on or after 1 December 2026, and what have they earned so far?
+    tags: [type:time, view:mv_marine_cargo_loss_ratio_policy, measure:Policy Count, measure:Earned Premium, dimension:Expiration Date]
+    expected_sql: |
+      SELECT MEASURE(`Policy Count`) AS policy_count, MEASURE(`Earned Premium`) AS earned_premium
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Expiration Date` >= DATE'2026-12-01'
+  - id: b-030
+    question: What is the cargo loss ratio across underwriting years 2021 to 2023 combined?
+    tags: [type:filter, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Incurred Loss Ratio, dimension:Class of Business, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Class of Business` = 'cargo' AND `Underwriting Year` BETWEEN 2021 AND 2023
+  - id: b-031
+    question: What proportion of incurred losses has already been paid, for each underwriting year?
+    tags: [type:ratio, view:mv_marine_cargo_loss_ratio_policy, measure:Paid Losses, measure:Incurred Losses, dimension:Underwriting Year, kpi:paid_to_incurred]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Paid Losses`) / NULLIF(MEASURE(`Incurred Losses`), 0) AS paid_to_incurred
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-032
+    question: What share of our policies have had at least one claim?
+    tags: [type:ratio, view:mv_marine_cargo_loss_ratio_policy, measure:Policies With Claims, measure:Policy Count, kpi:claim_frequency]
+    expected_sql: |
+      SELECT MEASURE(`Policies With Claims`) / NULLIF(MEASURE(`Policy Count`), 0) AS share_of_policies_with_claims
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+  - id: b-033
+    question: What is the number of claims per year of account?
+    tags: [type:synonym, view:mv_marine_cargo_loss_ratio_policy, measure:Claim Count, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Claim Count`) AS claim_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-034
+    question: What is the loss ratio for the 2026 underwriting year, which has only just started?
+    tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy, measure:Gross Incurred Loss Ratio, measure:Earned Premium, dimension:Underwriting Year, dimension:Is Immature]
+    expected_sql: |
+      SELECT `Underwriting Year`, `Is Immature`, MEASURE(`Earned Premium`) AS earned_premium, MEASURE(`Gross Incurred Loss Ratio`) AS gross_incurred_loss_ratio
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      WHERE `Underwriting Year` = 2026
+      GROUP BY `Underwriting Year`, `Is Immature`
+  - id: b-035
+    question: What is the average incurred loss per claim in each underwriting year, leaving out years without claims?
+    tags: [type:edge, view:mv_marine_cargo_loss_ratio_policy, measure:Incurred Losses, measure:Claim Count, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Incurred Losses`) / NULLIF(MEASURE(`Claim Count`), 0) AS incurred_per_claim
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_policy
+      GROUP BY `Underwriting Year`
+      HAVING MEASURE(`Claim Count`) > 0
+      ORDER BY `Underwriting Year`
+  - id: b-101
+    question: How many records did the data quality checks remove or flag in total?
+    tags: [type:simple, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Exception Record Count]
+    expected_sql: |
+      SELECT MEASURE(`Exception Record Count`) AS exception_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  - id: b-102
+    question: How many distinct claims were caught by at least one data quality rule?
+    tags: [type:simple, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Affected Claim Count]
+    expected_sql: |
+      SELECT MEASURE(`Affected Claim Count`) AS affected_claim_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  - id: b-103
+    question: How many policies have at least one data quality exception against them?
+    tags: [type:simple, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Affected Policy Count]
+    expected_sql: |
+      SELECT MEASURE(`Affected Policy Count`) AS affected_policy_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  - id: b-104
+    question: Break the data quality exceptions down by rule and by whether the record was excluded or only flagged.
+    tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Exception Record Count, dimension:Rule, dimension:Action]
+    expected_sql: |
+      SELECT `Rule`, `Action`, MEASURE(`Exception Record Count`) AS exception_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      GROUP BY `Rule`, `Action`
+      ORDER BY exception_record_count DESC
+  - id: b-105
+    question: Which source tables did the excluded records come from, and how many from each?
+    tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Excluded Record Count, dimension:Source Table]
+    expected_sql: |
+      SELECT `Source Table`, MEASURE(`Excluded Record Count`) AS excluded_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      GROUP BY `Source Table`
+      ORDER BY excluded_record_count DESC
+  - id: b-106
+    question: List each claim that has data quality exceptions and how many rule hits it has.
+    tags: [type:breakdown, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Exception Record Count, dimension:Claim ID]
+    expected_sql: |
+      SELECT `Claim ID`, MEASURE(`Exception Record Count`) AS exception_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      WHERE `Claim ID` IS NOT NULL
+      GROUP BY `Claim ID`
+      ORDER BY exception_record_count DESC
+  - id: b-107
+    question: How many data quality exceptions are there in each underwriting year?
+    tags: [type:time, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Exception Record Count, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Exception Record Count`) AS exception_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`
+  - id: b-108
+    question: How many records were taken out of the loss ratio altogether, as opposed to just flagged?
+    tags: [type:filter, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Excluded Record Count]
+    expected_sql: |
+      SELECT MEASURE(`Excluded Record Count`) AS excluded_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  - id: b-109
+    question: How many records were kept in the loss ratio but flagged for review?
+    tags: [type:filter, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Flagged Record Count]
+    expected_sql: |
+      SELECT MEASURE(`Flagged Record Count`) AS flagged_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  - id: b-110
+    question: Are there any data quality exceptions on policy 12021, and which rules did it fail?
+    tags: [type:filter, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Exception Record Count, dimension:Policy ID, dimension:Rule]
+    expected_sql: |
+      SELECT `Rule`, MEASURE(`Exception Record Count`) AS exception_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      WHERE `Policy ID` = 12021
+      GROUP BY `Rule`
+  - id: b-111
+    question: What share of the data quality exceptions were exclusions rather than flags?
+    tags: [type:ratio, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Excluded Record Count, measure:Exception Record Count]
+    expected_sql: |
+      SELECT MEASURE(`Excluded Record Count`) / NULLIF(MEASURE(`Exception Record Count`), 0) AS excluded_share
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  - id: b-112
+    question: Show me the records excluded and why, with the table and record they came from.
+    tags: [type:synonym, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Exception Record Count, dimension:Source Table, dimension:Record ID, dimension:Reason]
+    expected_sql: |
+      SELECT `Source Table`, `Record ID`, `Reason`, MEASURE(`Exception Record Count`) AS exception_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      GROUP BY `Source Table`, `Record ID`, `Reason`
+      ORDER BY `Source Table`, `Record ID`
+  - id: b-113
+    question: Count the exceptions per exclusion rule for each UW year.
+    tags: [type:synonym, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Exception Record Count, dimension:Rule, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, `Rule`, MEASURE(`Exception Record Count`) AS exception_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      GROUP BY `Underwriting Year`, `Rule`
+      ORDER BY `Underwriting Year`, `Rule`
+  - id: b-114
+    question: Were any claims dropped because they did not match a valid policy?
+    tags: [type:edge, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Excluded Record Count, measure:Affected Claim Count, dimension:Rule]
+    expected_sql: |
+      SELECT MEASURE(`Excluded Record Count`) AS excluded_record_count, MEASURE(`Affected Claim Count`) AS affected_claim_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      WHERE `Rule` = 'claim_policy_matched'
+  - id: b-115
+    question: Did any claim have a loss date outside its policy period?
+    tags: [type:edge, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Flagged Record Count, measure:Affected Claim Count, dimension:Rule]
+    expected_sql: |
+      SELECT MEASURE(`Flagged Record Count`) AS flagged_record_count, MEASURE(`Affected Claim Count`) AS affected_claim_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      WHERE `Rule` = 'claim_loss_date_in_period'
+  - id: b-116
+    question: Which underwriting years have policies flagged for zero or negative earned premium?
+    tags: [type:filter, view:mv_marine_cargo_loss_ratio_excluded_records, measure:Flagged Record Count, dimension:Rule, dimension:Underwriting Year]
+    expected_sql: |
+      SELECT `Underwriting Year`, MEASURE(`Flagged Record Count`) AS flagged_record_count
+      FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+      WHERE `Rule` = 'earned_premium_positive'
+      GROUP BY `Underwriting Year`
+      ORDER BY `Underwriting Year`

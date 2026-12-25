@@ -2,6 +2,9 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-25 | wave 6 | 10c | [Benchmark Questions: Cross-View](2026-12-25_w6-10c-cross-view-benchmark.md) | edit | pass
+* 2026-12-25 | wave 6 | 10b | [Benchmark Questions: View Group B](2026-12-25_w6-10b-benchmark-group-b.md) | edit | pass
+* 2026-12-25 | wave 6 | 10a | [Benchmark Questions: View Group A](2026-12-25_w6-10a-benchmark-group-a.md) | edit | pass
 * 2026-12-25 | wave 5 | 09 | [Genie Agent Deployment & Probe](2026-12-25_w5-09-agent-deployment.md) | edit | pass
 * 2026-12-25 | wave 4 | 08 | [Genie Agent Curation](2026-12-25_w4-08-agent-curation.md) | edit | pass
 * 2026-12-25 | wave 4 | 07 | [UC Pages Registration](2026-12-25_w4-07-uc-pages.md) | edit | pass

@@ -1,0 +1,414 @@
+# Benchmark questions: view group A (session 10a, wave 6, run 704719560704888)
+# Views: mv_marine_cargo_loss_ratio_claim_financials, mv_marine_cargo_loss_ratio_excluded_records
+# (group A = first ceil(n/2) = 2 of the 3 manifest views sorted by name).
+# expected_sql checked 2026-12-25: every statement rendered with the resolved dev target and SUCCEEDED (read-only).
+# Tokens: ${target_catalog}.${target_schema}. Splits assigned by benchmark.assign_splits.
+- id: a-001
+  question: What is our total gross incurred loss across all marine cargo claims, in USD?
+  expected_sql: SELECT MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+- id: a-002
+  question: How many cargo claims do we have in total?
+  expected_sql: SELECT MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Claim Count
+- id: a-003
+  question: How much have we paid out on claims so far, in USD?
+  expected_sql: SELECT MEASURE(`Paid Losses`) AS paid_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Paid Losses
+- id: a-004
+  question: How much is still held in case reserves right now?
+  expected_sql: SELECT MEASURE(`Outstanding Reserves`) AS outstanding_reserves_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Outstanding Reserves
+- id: a-005
+  question: How much have we recovered on claims in total, in USD?
+  expected_sql: SELECT MEASURE(`Recoveries`) AS recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Recoveries
+- id: a-006
+  question: Break down incurred losses between open and closed claims.
+  expected_sql: SELECT `Claim Status`, MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Claim Status`
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - dimension:Claim Status
+- id: a-007
+  question: How many claims are there in each claim currency?
+  expected_sql: SELECT `Currency Code`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Currency Code`
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Claim Count
+  - dimension:Currency Code
+- id: a-008
+  question: Show paid and outstanding amounts for mature versus immature years.
+  expected_sql: SELECT `Maturity Status`, MEASURE(`Paid Losses`) AS paid_losses_usd, MEASURE(`Outstanding Reserves`) AS outstanding_reserves_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Maturity Status`
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Paid Losses
+  - measure:Outstanding Reserves
+  - dimension:Maturity Status
+- id: a-009
+  question: Which ten policies have the largest incurred losses?
+  expected_sql: SELECT `Policy Number`, MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY incurred_losses_usd DESC LIMIT 10
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - dimension:Policy Number
+- id: a-010
+  question: Which five insured clients have the highest incurred losses?
+  expected_sql: SELECT `Client Party ID`, MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY incurred_losses_usd DESC LIMIT 5
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - dimension:Client Party ID
+- id: a-011
+  question: List incurred losses by policy id for underwriting year 2024.
+  expected_sql: SELECT `Policy ID`, MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2024 GROUP BY ALL ORDER BY incurred_losses_usd DESC
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - dimension:Policy ID
+  - dimension:Underwriting Year
+- id: a-012
+  question: How has the number of claims changed from one underwriting year to the next?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Claim Count
+  - dimension:Underwriting Year
+- id: a-013
+  question: What were paid losses for the 2023 underwriting year?
+  expected_sql: SELECT MEASURE(`Paid Losses`) AS paid_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Underwriting Year` = 2023
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Paid Losses
+  - dimension:Underwriting Year
+- id: a-014
+  question: As of what date are the claim figures valued, and how many claims are in that valuation?
+  expected_sql: SELECT `Valuation Date`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Valuation Date` DESC
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Claim Count
+  - dimension:Valuation Date
+- id: a-015
+  question: What is the year-on-year change in incurred losses by underwriting year?
+  expected_sql: WITH y AS (SELECT `Underwriting Year` AS underwriting_year, MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL) SELECT underwriting_year, incurred_losses_usd, incurred_losses_usd - LAG(incurred_losses_usd) OVER (ORDER BY underwriting_year) AS change_vs_prior_year_usd FROM y ORDER BY underwriting_year
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - dimension:Underwriting Year
+- id: a-016
+  question: How many claims are still open today?
+  expected_sql: SELECT MEASURE(`Open Claim Count`) AS open_claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Open Claim Count
+- id: a-017
+  question: What is the outstanding reserve on open claims only?
+  expected_sql: SELECT MEASURE(`Outstanding Reserves`) AS outstanding_reserves_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Status` = 'Open'
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Outstanding Reserves
+  - dimension:Claim Status
+- id: a-018
+  question: What are incurred losses on sterling claims, in pounds?
+  expected_sql: SELECT MEASURE(`Incurred Losses (Native Currency)`) AS incurred_losses_gbp FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'GBP'
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses (Native Currency)
+  - dimension:Currency Code
+- id: a-019
+  question: What were total paid losses on closed claims for underwriting year 2021?
+  expected_sql: SELECT MEASURE(`Paid Losses`) AS paid_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Claim Status` = 'Closed' AND `Underwriting Year` = 2021
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Paid Losses
+  - dimension:Claim Status
+  - dimension:Underwriting Year
+- id: a-020
+  question: What are incurred losses for the cargo class of business?
+  expected_sql: SELECT MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Class of Business` = 'cargo'
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - dimension:Class of Business
+- id: a-021
+  question: What share of our claims are still open?
+  expected_sql: SELECT MEASURE(`Open Claim Count`) / NULLIF(MEASURE(`Claim Count`), 0) AS open_claim_share FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Open Claim Count
+  - measure:Claim Count
+- id: a-022
+  question: What proportion of incurred losses has already been paid?
+  expected_sql: SELECT MEASURE(`Paid Losses`) / NULLIF(MEASURE(`Incurred Losses`), 0) AS paid_to_incurred FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Paid Losses
+  - measure:Incurred Losses
+- id: a-023
+  question: What is the average incurred loss per claim by underwriting year?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Incurred Losses`) / NULLIF(MEASURE(`Claim Count`), 0) AS avg_incurred_per_claim_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - measure:Claim Count
+  - dimension:Underwriting Year
+- id: a-024
+  question: On average, how many participation financial rows does each claim have?
+  expected_sql: SELECT MEASURE(`Claim Financial Row Count`) / NULLIF(MEASURE(`Claim Count`), 0) AS rows_per_claim FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Claim Financial Row Count
+  - measure:Claim Count
+- id: a-025
+  question: What are the case reserves for each year of account?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Outstanding Reserves`) AS outstanding_reserves_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Outstanding Reserves
+  - dimension:Underwriting Year
+- id: a-026
+  question: How much paid indemnity is there per line of business?
+  expected_sql: SELECT `Class of Business`, MEASURE(`Paid Losses`) AS paid_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Class of Business`
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Paid Losses
+  - dimension:Class of Business
+- id: a-027
+  question: Give me the number of claims by development status.
+  expected_sql: SELECT `Maturity Status`, MEASURE(`Claim Count`) AS claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Maturity Status`
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Claim Count
+  - dimension:Maturity Status
+- id: a-028
+  question: What is salvage and subrogation in local currency for each original currency?
+  expected_sql: SELECT `Currency Code`, MEASURE(`Recoveries (Native Currency)`) AS recoveries_native FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Currency Code`
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Recoveries (Native Currency)
+  - dimension:Currency Code
+- id: a-029
+  question: What are gross incurred claims for each UWY?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - dimension:Underwriting Year
+- id: a-030
+  question: Which claims have zero incurred?
+  expected_sql: WITH c AS (SELECT `Claim ID` AS claim_id, MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL) SELECT claim_id FROM c WHERE incurred_losses_usd = 0 ORDER BY claim_id
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - dimension:Claim ID
+- id: a-031
+  question: Which claims have more than one participation financial row, and how many rows each?
+  expected_sql: WITH c AS (SELECT `Claim ID` AS claim_id, MEASURE(`Claim Financial Row Count`) AS financial_rows FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL) SELECT claim_id, financial_rows FROM c WHERE financial_rows > 1 ORDER BY financial_rows DESC, claim_id
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Claim Financial Row Count
+  - dimension:Claim ID
+- id: a-032
+  question: What are outstanding reserves in their own currency, kept separate for each currency?
+  expected_sql: SELECT `Currency Code`, MEASURE(`Outstanding Reserves (Native Currency)`) AS outstanding_native FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY `Currency Code`
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Outstanding Reserves (Native Currency)
+  - dimension:Currency Code
+- id: a-033
+  question: How many claims have any salvage or subrogation recovery above zero?
+  expected_sql: WITH c AS (SELECT `Claim ID` AS claim_id, MEASURE(`Recoveries`) AS recoveries_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL) SELECT COUNT(*) AS claims_with_recoveries FROM c WHERE recoveries_usd > 0
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Recoveries
+  - dimension:Claim ID
+- id: a-034
+  question: What were paid claims in euros on EUR claims?
+  expected_sql: SELECT MEASURE(`Paid Losses (Native Currency)`) AS paid_losses_eur FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials WHERE `Currency Code` = 'EUR'
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Paid Losses (Native Currency)
+  - dimension:Currency Code
+- id: a-035
+  question: For the single largest claim by incurred, what are its policy id and policy number?
+  expected_sql: SELECT `Claim ID`, `Policy ID`, `Policy Number`, MEASURE(`Incurred Losses`) AS incurred_losses_usd FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_claim_financials GROUP BY ALL ORDER BY incurred_losses_usd DESC LIMIT 1
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_claim_financials
+  - measure:Incurred Losses
+  - dimension:Claim ID
+  - dimension:Policy ID
+  - dimension:Policy Number
+- id: a-036
+  question: How many records were removed from the loss ratio calculation?
+  expected_sql: SELECT MEASURE(`Excluded Record Count`) AS excluded_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Excluded Record Count
+- id: a-037
+  question: How many records were kept in the loss ratio but marked for review?
+  expected_sql: SELECT MEASURE(`Flagged Record Count`) AS flagged_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Flagged Record Count
+- id: a-038
+  question: How many data quality exception rows are there in total?
+  expected_sql: SELECT MEASURE(`Exception Record Count`) AS exception_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Exception Record Count
+- id: a-039
+  question: How many distinct claims were caught by a data quality rule?
+  expected_sql: SELECT MEASURE(`Affected Claim Count`) AS affected_claim_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Affected Claim Count
+- id: a-040
+  question: How many distinct policies were touched by an exclusion or flag?
+  expected_sql: SELECT MEASURE(`Affected Policy Count`) AS affected_policy_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  tags:
+  - type:simple
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Affected Policy Count
+- id: a-041
+  question: Break down the data quality exceptions by rule.
+  expected_sql: SELECT `Rule`, MEASURE(`Exception Record Count`) AS exception_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records GROUP BY ALL ORDER BY exception_record_count DESC
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Exception Record Count
+  - dimension:Rule
+- id: a-042
+  question: Which source tables did the removed records come from?
+  expected_sql: SELECT `Source Table`, MEASURE(`Excluded Record Count`) AS excluded_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records GROUP BY ALL ORDER BY excluded_record_count DESC
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Excluded Record Count
+  - dimension:Source Table
+- id: a-043
+  question: How do exceptions split between excluded and flagged?
+  expected_sql: SELECT `Action`, MEASURE(`Exception Record Count`) AS exception_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records GROUP BY ALL ORDER BY `Action`
+  tags:
+  - type:breakdown
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Exception Record Count
+  - dimension:Action
+- id: a-044
+  question: How many records were excluded in each underwriting year?
+  expected_sql: SELECT `Underwriting Year`, MEASURE(`Excluded Record Count`) AS excluded_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records GROUP BY ALL ORDER BY `Underwriting Year`
+  tags:
+  - type:time
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Excluded Record Count
+  - dimension:Underwriting Year
+- id: a-045
+  question: List the record ids and reasons for every record that was excluded.
+  expected_sql: SELECT `Record ID`, `Reason`, MEASURE(`Exception Record Count`) AS exception_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records WHERE `Action` = 'excluded' GROUP BY ALL ORDER BY `Record ID`
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Exception Record Count
+  - dimension:Record ID
+  - dimension:Reason
+  - dimension:Action
+- id: a-046
+  question: Which claims were flagged, and under which rule?
+  expected_sql: SELECT `Claim ID`, `Rule`, MEASURE(`Flagged Record Count`) AS flagged_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records WHERE `Action` = 'flagged' GROUP BY ALL ORDER BY `Claim ID`
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Flagged Record Count
+  - dimension:Claim ID
+  - dimension:Rule
+  - dimension:Action
+- id: a-047
+  question: Which policy ids had records excluded?
+  expected_sql: SELECT `Policy ID`, MEASURE(`Excluded Record Count`) AS excluded_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records WHERE `Action` = 'excluded' GROUP BY ALL ORDER BY `Policy ID`
+  tags:
+  - type:filter
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Excluded Record Count
+  - dimension:Policy ID
+  - dimension:Action
+- id: a-048
+  question: What share of data quality exceptions were excluded rather than flagged?
+  expected_sql: SELECT MEASURE(`Excluded Record Count`) / NULLIF(MEASURE(`Exception Record Count`), 0) AS excluded_share FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records
+  tags:
+  - type:ratio
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Excluded Record Count
+  - measure:Exception Record Count
+- id: a-049
+  question: Which checks failed, and what was the explanation for each?
+  expected_sql: SELECT `Rule`, `Reason`, MEASURE(`Exception Record Count`) AS exception_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records GROUP BY ALL ORDER BY exception_record_count DESC
+  tags:
+  - type:synonym
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Exception Record Count
+  - dimension:Rule
+  - dimension:Reason
+- id: a-050
+  question: Were any records excluded from the loss ratio for underwriting year 2025?
+  expected_sql: SELECT MEASURE(`Excluded Record Count`) AS excluded_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records WHERE `Underwriting Year` = 2025
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Excluded Record Count
+  - dimension:Underwriting Year
+- id: a-051
+  question: How many exception rows have no claim attached?
+  expected_sql: SELECT MEASURE(`Exception Record Count`) AS exception_record_count FROM ${target_catalog}.${target_schema}.mv_marine_cargo_loss_ratio_excluded_records WHERE `Claim ID` IS NULL
+  tags:
+  - type:edge
+  - view:mv_marine_cargo_loss_ratio_excluded_records
+  - measure:Exception Record Count
+  - dimension:Claim ID
