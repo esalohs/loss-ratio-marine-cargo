@@ -1,0 +1,17 @@
+# Values for `wtw-agentic-de promote --target prd` (docs/design/promote.md section 1).
+# Fill in every empty value, then rerun promote. A value may be ${env:NAME} to read it from the
+# environment. Nothing here is a secret: commit this file with the build. promote adds the keys of
+# each bundle's required variables; it never changes a value.
+
+# Workspace URL of the promote target (https://...); the CLI profile's host must equal it
+host: ""
+
+# Application id of the service principal that deploys and owns the prod objects
+service_principal: ""
+
+# Databricks account id (the Page source links need it)
+account_id: ""
+
+pages:
+  # Discover domain of this project: prod assets are tagged into it and its Pages published
+  domain_id: ""

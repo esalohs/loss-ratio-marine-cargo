@@ -1,0 +1,79 @@
+{
+  "generated_by": "wtw-agentic-de init (do not edit; change project.yaml and rerun)",
+  "request": "Calculate the gross incurred loss ratio for our marine portfolio by underwriting year and class of business (hull and machinery, cargo, marine liability), with a total for each year and for the portfolio overall. For each row, show earned premium, paid losses, outstanding reserves, recoveries, incurred losses, claim count and loss ratio. List separately any records you excluded and why.",
+  "systems": [
+    {
+      "name": "Claims and policy sources",
+      "schemas": [
+        "crb_we_di_dev.raw",
+        "crb_we_di_dev.transform",
+        "crb_we_di_dev.published"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "name": "client_incurred_claims",
+      "path": "/Volumes/crb_we_marine_uat/raw/controls/claims/incurred_by_client/pdf/",
+      "format": "table",
+      "authority": "authoritative",
+      "keys": [
+        "client_id",
+        "underwriting_year",
+        "currency_code"
+      ],
+      "measures": [
+        "incurred",
+        "paid",
+        "outstanding"
+      ],
+      "currency": "native",
+      "as_of": "2026-12-20",
+      "tolerance": {
+        "relative": 0.001,
+        "absolute": 1.0
+      },
+      "pdf": {
+        "columns": {
+          "underwriting_year": [
+            "Underwriting year"
+          ],
+          "currency_code": [
+            "Currency"
+          ],
+          "paid": [
+            "Paid"
+          ],
+          "outstanding": [
+            "Outstanding"
+          ],
+          "incurred": [
+            "Incurred"
+          ]
+        },
+        "page_fields": {
+          "client_id": "Client ID:\\s*(\\d+)"
+        },
+        "total_rows": "^Total",
+        "numbers": {
+          "thousands": ",",
+          "decimal": ".",
+          "negative": "parentheses"
+        },
+        "checks": [
+          "incurred = paid + outstanding"
+        ]
+      },
+      "origin": "pdf",
+      "table": "crb_we_marine_uat.dev_ethan_lee_marine_cargo_transform._control_client_incurred_claims"
+    }
+  ],
+  "destination": {
+    "catalog": "crb_we_marine_uat",
+    "transform_schema": "dev_ethan_lee_marine_cargo_transform",
+    "published_schema": "dev_ethan_lee_marine_cargo_published",
+    "semantic_schema": "dev_ethan_lee_marine_cargo_published"
+  },
+  "pipeline_bundle_dir": "data-pipelines",
+  "pinned_decisions": []
+}

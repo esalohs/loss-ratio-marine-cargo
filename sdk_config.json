@@ -1,0 +1,28 @@
+{
+  "target_catalog": "crb_we_marine_uat",
+  "target_schema": "marine_cargo_published",
+  "domain_name": "marine_cargo_loss_ratio",
+  "domain_context": "Loss ratio is incurred losses divided by earned premium. Incurred losses are paid losses plus outstanding case reserves plus allocated claims expenses, less salvage and subrogation received.  Exclude IBNR, and show figures gross of outward reinsurance and before brokerage.  Assign each claim to the underwriting year in which its policy incepted, not the year of the loss, so that claims and premium are on the same basis. Earn annual policies (typically hull and liability) pro rata by day up to the valuation date of today . Earn single-voyage cargo policies across the voyage dates, and cargo open covers from their declarations rather than the deposit premium. Convert all amounts to USD at a single fixed rate per currency, so exchange rate movements don't distort the ratio. Aggregate each table to policy level before joining, so that policies with several claims don't have their premium counted more than once. Keep policies with no claims, because their premium belongs in the denominator. Flag claims with no matching policy, loss dates outside the policy or voyage period, missing currencies, and zero or negative earned premium. Return a null ratio where earned premium is zero or less. Calculate totals as summed losses over summed premium, not as an average of the ratios. Mark recent underwriting years as immature, since their claims are still developing. Write results to new outputs only, and never overwrite existing tables or files.",
+  "source_schemas": [
+    "crb_we_marine_uat.dev_ethan_lee_marine_cargo_published"
+  ],
+  "source_catalog_for_reads": "crb_we_marine_uat",
+  "source_schema_for_reads": "dev_ethan_lee_marine_cargo_published",
+  "warehouse_id": "9b2a4bf687b0b607",
+  "max_metric_views_per_agent": 30,
+  "skills": {
+    "catalog": "crb_we_wtw_agentic_de_dev",
+    "schema": "wtw_agentic_de",
+    "ids": [
+      "ontology_agent_curation",
+      "ontology_context_extraction",
+      "ontology_deep_eda",
+      "ontology_domain_research",
+      "ontology_mv_synthesis",
+      "ontology_tuning"
+    ]
+  },
+  "pages_domain_id": "domains/2f580409-90c9-411e-a608-cec1651846a2",
+  "precedents_lessons_dir": "/Volumes/crb_we_wtw_agentic_de_dev/wtw_agentic_de/lessons/",
+  "sdk_distribution": "wheel"
+}
