@@ -153,5 +153,26 @@
       "correct": 70,
       "n": 112
     }
+  },
+  {
+    "changes": [
+      "Action 1 (step 1): appended Action comment on excluded_records (rule code determines action; do not add an Action filter unless asked) for b-114",
+      "Action 2 (step 2): added synonym 'claims per policy' to Claim Frequency on policy for x-015",
+      "Action 3 (step 1): appended Claim Frequency comment (single-view measure already computes distinct claims / policies written) for x-015"
+    ],
+    "eval_run_id": "01f200c33b0917699227d2c46be7b904",
+    "holdout": {
+      "accuracy": 0.6571428571428571,
+      "correct": 23,
+      "n": 35
+    },
+    "iteration": 6,
+    "label": "iteration_6",
+    "started_at": "2026-12-26T00:28:10+00:00",
+    "tuning": {
+      "accuracy": 0.5803571428571429,
+      "correct": 65,
+      "n": 112
+    }
   }
 ]

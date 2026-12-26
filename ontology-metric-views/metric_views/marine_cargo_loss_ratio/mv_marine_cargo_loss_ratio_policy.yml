@@ -156,7 +156,9 @@ measures:
       - Claims Count
   - name: Claim Frequency
     expr: CASE WHEN MEASURE(`Policy Count`) > 0 THEN CAST(MEASURE(`Claim Count`) AS DOUBLE) / MEASURE(`Policy Count`) END
-    comment: "Claim frequency: distinct claims divided by policies written (Policy Count). Claim Count here equals the distinct claims in claim_financials, so no cross-view query is needed"
+    comment: "Claim frequency: distinct claims divided by policies written (Policy Count). Claim Count here equals the distinct claims in claim_financials, so no cross-view query is needed. When the question says 'distinct claims in the claim records divided by policies written', use this single-view measure, which already computes that"
+    synonyms:
+      - claims per policy
   - name: Gross Incurred Loss Ratio
     expr: CASE WHEN MEASURE(`Earned Premium`) > 0 THEN MEASURE(`Incurred Losses`) / MEASURE(`Earned Premium`) END
     comment: "Fraction 0-1 (not a percentage value): summed incurred losses over summed earned premium for the group, never an average of policy ratios. Null where earned premium is zero or less. Recent underwriting years are immature: the ratio exists but may still change materially. When asked which years have no calculable ratio, return Earned Premium next to this ratio. To find years where the ratio cannot be calculated, return Underwriting Year, Earned Premium and this ratio, and filter with HAVING Earned Premium <= 0 OR Earned Premium IS NULL. For a year that just started (e.g. 2026), include Is Immature and Earned Premium in the output"

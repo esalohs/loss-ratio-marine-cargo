@@ -1,7 +1,7 @@
 # Tuning Plan 06 — Marine Cargo Loss Ratio Agent
 
 Written by: iteration 5 (session 16, 2026-12-25), from the tuning-split failures in iterations/05.md (eval run 01f200b502c3168f8d8996a2209b2b2c).
-Applied by: iteration 6.
+Applied by: iteration 6 (session 17, 2026-12-26; eval run 01f200c33b0917699227d2c46be7b904: tuning 58.0% (65/112, -4.46pp), holdout 65.7% (23/35)). `benchmark.asymptote`: reached=false, exhausted=true after 6 plans. No tuning_plan_07.md: MAX_FIX_ITERATIONS reached; the owner decides.
 Rule: MV-first (ladder steps 1-8 before 9-10). Holdout: numbers only.
 
 ## Summary
@@ -29,14 +29,14 @@ None.
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 1 | b-114 | Filter / edge | 1 comment | On `Action`: append "The rule code determines the action: all codes under 'excluded' always have action 'excluded', all codes under 'flagged' always have action 'flagged'. Filtering by Rule alone is sufficient; do not add an extra filter on Action unless the question asks for it" | b-114 passes (redundant filter removed) | planned | |
+| 1 | b-114 | Filter / edge | 1 comment | On `Action`: append "The rule code determines the action: all codes under 'excluded' always have action 'excluded', all codes under 'flagged' always have action 'flagged'. Filtering by Rule alone is sufficient; do not add an extra filter on Action unless the question asks for it" | b-114 passes (redundant filter removed) | applied | b-114 still failing (eval 01f200c33b0917699227d2c46be7b904): agent still adds `Action = 'excluded'`. b-115 and b-111 regressed (run-to-run variance on the same view; b-115 SQL filters by Rule as expected but is scored BAD) |
 
 ### mv_marine_cargo_loss_ratio_policy
 
 | # | Question ids | Category | Ladder step | Change | Expected effect | Status | Outcome |
 |---|---|---|---|---|---|---|---|
-| 2 | x-015 | Synonym gap | 2 synonym | On `Claim Frequency` measure: add synonym "claims per policy" | x-015 agent recognises the cross-view phrasing asks for Claim Frequency (already a measure) | planned | |
-| 3 | x-015 | Synonym gap | 1 comment | On `Claim Frequency` measure: append "When the question says 'distinct claims in the claim records divided by policies written', use this single-view measure, which already computes that" | x-015 uses policy Claim Frequency directly | planned | |
+| 2 | x-015 | Synonym gap | 2 synonym | On `Claim Frequency` measure: add synonym "claims per policy" | x-015 agent recognises the cross-view phrasing asks for Claim Frequency (already a measure) | applied | Partial: agent now uses the single-view `Claim Frequency` measure, but x-015 is still scored BAD (adds `Underwriting Year IS NOT NULL` and per-year grain) |
+| 3 | x-015 | Synonym gap | 1 comment | On `Claim Frequency` measure: append "When the question says 'distinct claims in the claim records divided by policies written', use this single-view measure, which already computes that" | x-015 uses policy Claim Frequency directly | applied | Same as action 2: routing changed as intended, question still BAD. b-032 regressed (agent multiplies Policies With Claims by 100 despite the plan 05 comment) |
 
 ### mv_marine_cargo_loss_ratio_claim_financials
 

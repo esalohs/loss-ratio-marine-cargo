@@ -39,7 +39,7 @@ dimensions:
       - zero or negative earned premium
   - name: Action
     expr: source.action
-    comment: "'excluded' (removed from the loss ratio) or 'flagged' (kept in the loss ratio and listed). To list flagged records filter WHERE `Action` = 'flagged'; to list excluded records filter WHERE `Action` = 'excluded'"
+    comment: "'excluded' (removed from the loss ratio) or 'flagged' (kept in the loss ratio and listed). To list flagged records filter WHERE `Action` = 'flagged'; to list excluded records filter WHERE `Action` = 'excluded'. The rule code determines the action: all codes under 'excluded' always have action 'excluded', all codes under 'flagged' always have action 'flagged'. Filtering by Rule alone is sufficient; do not add an extra filter on Action unless the question asks for it"
   - name: Reason
     expr: source.reason
     comment: "Plain-language reason the record was excluded or flagged. For listing exceptions with their reasons, group by Rule and Reason (and any other requested dimension) with Exception Record Count or Excluded Record Count; never filter on Reason text"
