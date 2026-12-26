@@ -2,6 +2,7 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-26 | wave r2 | 30 | [Redeploy, re-evaluate, write the confirm round](2026-12-26_wr2-30-reevaluate-nothing-done.md) | edit | pass
 * 2026-12-26 | wave r1 | 29 | [Apply Gate 3 change requests](2026-12-26_wr1-29-rework-no-requests.md) | edit | pass
 * 2026-12-26 | wave a2 | G3 | [Record Gate 3 answers and change requests](2026-12-26_wa2-G3-record-gate3-round1-recorded.md) | edit | pass
 * 2026-12-26 | wave a2 | G3 | [Record Gate 3 answers and change requests](2026-12-26_wa2-G3-record-gate3.md) | edit | blocked
