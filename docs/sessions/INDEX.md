@@ -2,6 +2,7 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-26 | wave a1 | 27 | [Gate 3 acceptance package](2026-12-26_wa1-27-gate3-acceptance-package.md) | edit | pass
 * 2026-12-26 | wave 14 | 18 | [Independent Report Simulation](2026-12-26_w14-18-report-simulation.md) | edit | pass
 * 2026-12-26 | wave 13 | 17 | [Tuning Iteration 6 (Conditional) & Tuning Summary: re-validation after owner acceptance](2026-12-26_w13-17-owner-acceptance-revalidation.md) | edit | pass
 * 2026-12-26 | wave 13 | 17 | [Tuning Iteration 6 (Conditional) & Tuning Summary](2026-12-26_w13-17-tuning-iteration-06.md) | edit | blocked

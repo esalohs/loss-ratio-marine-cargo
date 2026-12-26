@@ -1,0 +1,421 @@
+# Gate 3 (acceptance), round 1. Answer every question, set sign_off, commit, push, then run wtw-agentic-de continue.
+version: 1
+gate: acceptance
+round: 1
+created: '2026-12-26'
+readme: README.md
+build_run_id: '837620668902149'
+questions:
+- id: publish_pages
+  type: choice
+  question: Should the 27 glossary Pages and the decisions Page be published when this project is promoted?
+  context: 'The build never publishes. wtw-agentic-de promote publishes the Pages and the Decisions: loss_ratio_marine_cargo Page to prod, not the build; publishing also makes this project''s decisions available to future builds as precedents.'
+  evidence: README.md#publish-pages
+  required: true
+  affects:
+  - docs/pages/pages_results.md
+  options:
+  - 'yes'
+  - 'no'
+  - later
+  recommended: 'yes'
+  rationale: The 27 DRAFT Pages define the terms the agent and metric views use; publishing them at promote gives business users the same definitions and lets later builds reuse this project's decisions.
+  depends_on:
+  - the glossary definitions were reviewed by the business owners
+  scope: project
+  answer: null
+  changes:
+    'yes':
+      kind: none
+      description: No build change; publishing happens only in wtw-agentic-de promote, to prod.
+      targets: []
+    'no':
+      kind: none
+      description: No build change; publishing happens only in wtw-agentic-de promote, to prod.
+      targets: []
+    later:
+      kind: none
+      description: No build change; publishing happens only in wtw-agentic-de promote, to prod.
+      targets: []
+- id: tuning_curve_acceptance
+  type: choice
+  question: 'Do you accept the current 7-entry tuning curve (iteration 6: 58.0% tuning, 65.7% holdout, asymptote exhausted)?'
+  context: owner_acceptance.md accepted the curve up to iteration 5 only (reason 'test accepting'); iteration 6 was added afterwards and scored lower.
+  evidence: README.md#tuning-acceptance
+  required: true
+  affects:
+  - docs/tuning/owner_acceptance.md
+  - ontology-metric-views/metric_views
+  options:
+  - accept_current_curve
+  - more_tuning
+  recommended: accept_current_curve
+  rationale: Six MV-first plans moved the tuning score within the noise band with no trend, and most remaining failures are scoring or empty-data artefacts rather than wrong answers; the report simulation scored 32/32.
+  depends_on:
+  - the development data has no data quality exceptions
+  - the benchmark scorer is strict about SQL shape
+  scope: project
+  answer: null
+  changes:
+    accept_current_curve:
+      kind: none
+      description: No change; the current curve is accepted as the tuning result.
+      targets: []
+    more_tuning:
+      kind: metric_view
+      description: Run further MV-first tuning iterations (tuning_plan_07 onward) on the metric views against the 7-entry history and re-evaluate.
+      targets:
+      - ontology-metric-views/metric_views/
+      - docs/tuning/
+- id: a035_top_claim_grain
+  type: choice
+  question: 'a-035 ''For the single largest claim by incurred, what are its policy id and policy number?'': which reading is right?'
+  context: The benchmark finds the largest single claim (by Claim ID) and returns its policy; the agent groups by policy without Claim ID, which can name a different policy when a policy has several claims.
+  evidence: README.md#a-035-top-claim-grain
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  - ontology-genie-agents/agents
+  options:
+  - claim_grain
+  - policy_grain
+  recommended: claim_grain
+  rationale: The question says 'the single largest claim', so the ranking is per claim and the policy columns describe that claim.
+  depends_on:
+  - some policies have more than one claim
+  scope: general
+  answer: null
+  changes:
+    claim_grain:
+      kind: none
+      description: No change; the benchmark already expects claim grain and the agent instruction for top-N claims stays.
+      targets: []
+    policy_grain:
+      kind: benchmark
+      description: Rewrite a-035 expected_sql to rank policies by incurred, and remove the top-N Claim ID agent instruction added in tuning plan 04.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-035
+      - ontology-genie-agents/agents
+- id: benchmark_a_041
+  type: finding
+  question: 'a-041: ''Break down the data quality exceptions by rule.'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  finding: 'Benchmark defect (data): a-041 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark a-041 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-041
+- id: benchmark_a_042
+  type: finding
+  question: 'a-042: ''Which source tables did the removed records come from?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  finding: 'Benchmark defect (data): a-042 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark a-042 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-042
+- id: benchmark_a_043
+  type: finding
+  question: 'a-043: ''How do exceptions split between excluded and flagged?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: Scored BAD in iteration 6 (needs_review in earlier iterations); the excluded records view has no rows.
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  finding: 'Benchmark defect (data): a-043 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: investigate
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark a-043 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-043
+- id: benchmark_a_044
+  type: finding
+  question: 'a-044: ''How many records were excluded in each underwriting year?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  finding: 'Benchmark defect (data): a-044 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark a-044 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-044
+- id: benchmark_a_045
+  type: finding
+  question: 'a-045: ''List the record ids and reasons for every record that was excluded.'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  finding: 'Benchmark defect (data): a-045 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark a-045 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-045
+- id: benchmark_a_046
+  type: finding
+  question: 'a-046: ''Which claims were flagged, and under which rule?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  finding: 'Benchmark defect (data): a-046 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark a-046 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-046
+- id: benchmark_a_049
+  type: finding
+  question: 'a-049: ''Which checks failed, and what was the explanation for each?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  finding: 'Benchmark defect (data): a-049 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark a-049 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-049
+- id: benchmark_b_022
+  type: finding
+  question: 'b-022: ''Are there any underwriting years where the loss ratio cannot be calculated because earned premium is zero or negative?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  finding: 'Benchmark defect (data): b-022 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark b-022 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-022
+- id: benchmark_b_105
+  type: finding
+  question: 'b-105: ''Which source tables did the excluded records come from, and how many from each?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  finding: 'Benchmark defect (data): b-105 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark b-105 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-105
+- id: benchmark_b_107
+  type: finding
+  question: 'b-107: ''How many data quality exceptions are there in each underwriting year?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  finding: 'Benchmark defect (data): b-107 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark b-107 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-107
+- id: benchmark_b_110
+  type: finding
+  question: 'b-110: ''Are there any data quality exceptions on policy 12021, and which rules did it fail?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  finding: 'Benchmark defect (data): b-110 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark b-110 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-110
+- id: benchmark_b_112
+  type: finding
+  question: 'b-112: ''Show me the records excluded and why, with the table and record they came from.'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  finding: 'Benchmark defect (data): b-112 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark b-112 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-112
+- id: benchmark_b_116
+  type: finding
+  question: 'b-116: ''Which underwriting years have policies flagged for zero or negative earned premium?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  finding: 'Benchmark defect (data): b-116 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark b-116 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-116
+- id: benchmark_x_027
+  type: finding
+  question: 'x-027: ''Which data quality rules hit which underwriting years, with the action taken, and what earned premium those years carry (cross-view).'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  context: 'needs_review in iteration 6: the agent SQL matches the expected SQL but both return no rows.'
+  evidence: README.md#empty-excluded-records
+  required: true
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  finding: 'Benchmark defect (data): x-027 depends on data quality exception rows; the development data has none, so a correct answer is empty and the scorer cannot confirm it.'
+  recommended: accept
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Mark x-027 for SQL review instead of result scoring until the data has exception rows, and note it in the benchmark notes.
+      targets:
+      - docs/tuning/benchmark/cross_view.yml
+      - x-027
+- id: benchmark_a_048
+  type: finding
+  question: 'a-048: ''What share of data quality exceptions were excluded rather than flagged?'' is answered with equivalent SQL that the scorer marks BAD. Fix the benchmark or accept?'
+  context: The agent's SQL uses try_divide in place of NULLIF and returns the same result.
+  evidence: README.md#scoring-strictness
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  finding: 'Benchmark defect (scoring strictness): a-048 answer is functionally equivalent to the expected SQL (try_divide in place of NULLIF).'
+  recommended: fix
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Add the agent's equivalent SQL form as an accepted answer for a-048 in the benchmark.
+      targets:
+      - docs/tuning/benchmark/group_a.yml
+      - a-048
+- id: benchmark_b_028
+  type: finding
+  question: 'b-028: ''How did the loss ratio change between the 2023 and 2024 underwriting years?'' is answered with equivalent SQL that the scorer marks BAD. Fix the benchmark or accept?'
+  context: The agent's SQL uses a CTE with LAG in place of the expected form and returns the same result.
+  evidence: README.md#scoring-strictness
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  finding: 'Benchmark defect (scoring strictness): b-028 answer is functionally equivalent to the expected SQL (a CTE with LAG in place of the expected form).'
+  recommended: fix
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Add the agent's equivalent SQL form as an accepted answer for b-028 in the benchmark.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-028
+- id: benchmark_b_114
+  type: finding
+  question: 'b-114: ''Were any claims dropped because they did not match a valid policy?'' is answered with equivalent SQL that the scorer marks BAD. Fix the benchmark or accept?'
+  context: The agent's SQL uses a redundant Action filter and returns the same result.
+  evidence: README.md#scoring-strictness
+  required: true
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  finding: 'Benchmark defect (scoring strictness): b-114 answer is functionally equivalent to the expected SQL (a redundant Action filter).'
+  recommended: fix
+  answer: null
+  changes:
+    fix:
+      kind: benchmark
+      description: Add the agent's equivalent SQL form as an accepted answer for b-114 in the benchmark.
+      targets:
+      - docs/tuning/benchmark/group_b.yml
+      - b-114
+- id: other_changes
+  type: free_text
+  question: Anything else you want changed before accepting the build (a measure, a glossary term, the agent, a cross-view answer)?
+  context: Name the asset and the change; each request is applied in the rework wave.
+  evidence: README.md#other-changes
+  required: false
+  affects: []
+  rationale: No other change is proposed by the build; owners may know needs the benchmark does not cover.
+  depends_on: []
+  scope: project
+  answer: null
+sign_off:
+  approve: null
+  answered_by: null
+  answered_on: null
+  comment: null
