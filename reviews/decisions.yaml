@@ -395,3 +395,279 @@ decisions:
     file: reviews/gate1-design/round-2/questions.yaml
   status: current
 # Round 1 of Gate 2 recorded by session G2 (wave d8, run 704719560704888): approved, no questions (no findings), no change requests, so no entries were appended.
+# Round 1 of Gate 3 recorded by session G3 (wave a2, run 1050989213997742): approved, no change requests.
+- id: publish_pages
+  question: Should the 27 glossary Pages and the decisions Page be published when this project is promoted?
+  answer: 'yes'
+  rationale: The 27 DRAFT Pages define the terms the agent and metric views use; publishing them at promote gives business users the same definitions and lets later builds reuse this project's decisions.
+  depends_on:
+  - the glossary definitions were reviewed by the business owners
+  scope: project
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/pages/pages_results.md
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: tuning_curve_acceptance
+  question: 'Do you accept the current 7-entry tuning curve (iteration 6: 58.0% tuning, 65.7% holdout, asymptote exhausted)?'
+  answer: accept_current_curve
+  rationale: Six MV-first plans moved the tuning score within the noise band with no trend, and most remaining failures are scoring or empty-data artefacts rather than wrong answers; the report simulation scored 32/32.
+  depends_on:
+  - the development data has no data quality exceptions
+  - the benchmark scorer is strict about SQL shape
+  scope: project
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/owner_acceptance.md
+  - ontology-metric-views/metric_views
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: a035_top_claim_grain
+  question: 'a-035 ''For the single largest claim by incurred, what are its policy id and policy number?'': which reading is right?'
+  answer: claim_grain
+  rationale: The question says 'the single largest claim', so the ranking is per claim and the policy columns describe that claim.
+  depends_on:
+  - some policies have more than one claim
+  scope: general
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  - ontology-genie-agents/agents
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_a_041
+  question: 'a-041: ''Break down the data quality exceptions by rule.'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_a_042
+  question: 'a-042: ''Which source tables did the removed records come from?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_a_043
+  question: 'a-043: ''How do exceptions split between excluded and flagged?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_a_044
+  question: 'a-044: ''How many records were excluded in each underwriting year?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_a_045
+  question: 'a-045: ''List the record ids and reasons for every record that was excluded.'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_a_046
+  question: 'a-046: ''Which claims were flagged, and under which rule?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_a_049
+  question: 'a-049: ''Which checks failed, and what was the explanation for each?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_b_022
+  question: 'b-022: ''Are there any underwriting years where the loss ratio cannot be calculated because earned premium is zero or negative?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_b_105
+  question: 'b-105: ''Which source tables did the excluded records come from, and how many from each?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_b_107
+  question: 'b-107: ''How many data quality exceptions are there in each underwriting year?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_b_110
+  question: 'b-110: ''Are there any data quality exceptions on policy 12021, and which rules did it fail?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_b_112
+  question: 'b-112: ''Show me the records excluded and why, with the table and record they came from.'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_b_116
+  question: 'b-116: ''Which underwriting years have policies flagged for zero or negative earned premium?'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_x_027
+  question: 'x-027: ''Which data quality rules hit which underwriting years, with the action taken, and what earned premium those years carry (cross-view).'' cannot be scored because the excluded records view is empty. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/cross_view.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_a_048
+  question: 'a-048: ''What share of data quality exceptions were excluded rather than flagged?'' is answered with equivalent SQL that the scorer marks BAD. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_a.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_b_028
+  question: 'b-028: ''How did the loss ratio change between the 2023 and 2024 underwriting years?'' is answered with equivalent SQL that the scorer marks BAD. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
+- id: benchmark_b_114
+  question: 'b-114: ''Were any claims dropped because they did not match a valid policy?'' is answered with equivalent SQL that the scorer marks BAD. Fix the benchmark or accept?'
+  answer: accept
+  answered_by: ethan.lee@databricks.com
+  answered_on: '2026-12-26'
+  affects:
+  - docs/tuning/benchmark/group_b.yml
+  source:
+    kind: review
+    gate: acceptance
+    round: 1
+    file: reviews/gate3-acceptance/round-1/questions.yaml
+  status: current
