@@ -2,6 +2,7 @@
 
 Reverse-chronological: date, wave, session, title, mode, status.
 
+* 2026-12-26 | wave 14 | 18 | [Independent Report Simulation](2026-12-26_w14-18-report-simulation.md) | edit | pass
 * 2026-12-26 | wave 13 | 17 | [Tuning Iteration 6 (Conditional) & Tuning Summary: re-validation after owner acceptance](2026-12-26_w13-17-owner-acceptance-revalidation.md) | edit | pass
 * 2026-12-26 | wave 13 | 17 | [Tuning Iteration 6 (Conditional) & Tuning Summary](2026-12-26_w13-17-tuning-iteration-06.md) | edit | blocked
 * 2026-12-25 | wave 12 | 16 | [Tuning Iteration 5 (Conditional, MV-First)](2026-12-25_w12-16-tuning-iteration-05.md) | edit | pass
