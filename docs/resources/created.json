@@ -574,6 +574,16 @@
       "title": "Data Quality Exceptions (Excluded and Flagged Records)",
       "domain": "domains/2f580409-90c9-411e-a608-cec1651846a2",
       "scope": "project"
+    },
+    {
+      "kind": "lessons_file",
+      "id": "/Volumes/crb_we_wtw_agentic_de_dev/wtw_agentic_de/lessons/loss_ratio_marine_cargo/LESSONS.md",
+      "created": true,
+      "by": "publish-lessons",
+      "at": "2026-12-26",
+      "metastore_id": "45e62eb4-d36c-48c6-b413-591a3f7b7239",
+      "workspace_id": "7405619166352827",
+      "object_id": "/Volumes/crb_we_wtw_agentic_de_dev/wtw_agentic_de/lessons/loss_ratio_marine_cargo/LESSONS.md"
     }
   ]
 }
