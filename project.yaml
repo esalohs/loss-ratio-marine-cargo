@@ -147,6 +147,7 @@ promote:
     sdk:
       catalog: crb_we_wtw_agentic_de_dev
       schema: wtw_agentic_de
+      version: 0.1.19
     pages_domain: CRB Marine/Cargo
     genie_parent_path: /Workspace/Shared/wtw_agentic_de_genie_agents/marine_cargo_loss_ratio
     pipeline_manage_group: marine-cargo-test-group
