@@ -133,3 +133,19 @@ environments:
 precedents:
   lessons_path: /Volumes/crb_we_wtw_agentic_de_dev/wtw_agentic_de/lessons/
   page_domains: []
+
+promote:
+  prod:
+    workspace_host: https://adb-7405619166352827.7.azuredatabricks.net
+    service_principal: 9b2bd0b4-3cb5-48fb-ae64-13d193684102   # application id of wtw-promote-sp
+    account_id: ccb842e7-2376-4152-b0b0-29fa952379b8           # optional: without it the Page source links are skipped
+    warehouse_id: 9b2a4bf687b0b607
+    destination:
+      catalog: crb_we_marine_prod
+      transform_schema: marine_cargo_loss_ratio_transform
+      published_schema: marine_cargo_loss_ratio_published
+    sdk:
+      catalog: crb_we_wtw_agentic_de_dev
+      schema: wtw_agentic_de
+    pages_domain: CRB Marine/Cargo
+    genie_parent_path: /Workspace/Shared/wtw_agentic_de_genie_agents/marine_cargo_loss_ratio
