@@ -1,6 +1,7 @@
 resources:
   pipelines:
     de_pipeline:
+      permissions: ${var.pipeline_permissions}
       name: loss_ratio_marine_cargo_pipeline
       # Default publishing mode: unqualified datasets go to the transform schema;
       # published tables use ${published_catalog}.${published_schema}.<table>.

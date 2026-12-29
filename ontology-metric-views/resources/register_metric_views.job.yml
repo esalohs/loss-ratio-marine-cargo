@@ -18,7 +18,8 @@
 resources:
   jobs:
     register_metric_views:
-      name: register_metric_views
+      permissions: ${var.job_permissions}
+      name: "loss_ratio_marine_cargo_register_metric_views"
       description: Register Genie Ontology metric views (CREATE OR REPLACE VIEW ... WITH METRICS LANGUAGE YAML), then smoke and cardinality test them
       max_concurrent_runs: 1
       environments:
@@ -92,3 +93,9 @@ resources:
               source_schema: ${var.source_schema}
               target_catalog: ${var.catalog}
               target_schema: ${var.schema_full_name}
+
+variables:
+  job_permissions:
+    description: Permissions on the register_metric_views job, a list of {level, one typed principal key}; default none (promote sets CAN_MANAGE for pipeline_manage_group)
+    type: complex
+    default: []

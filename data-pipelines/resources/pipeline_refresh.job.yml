@@ -1,0 +1,44 @@
+# SDK file (0.1.19, docs/design/prod-operations.md section 3): written by init for a data
+# engineering build and by `wtw-agentic-de upgrade-bundles`. Do not edit it: promote sets
+# its variables from promote.<target>.refresh and promote.<target>.pipeline_manage_group.
+#
+# One job that refreshes the pipeline (resource key de_pipeline) on a schedule. The
+# schedule is PAUSED unless promote sets refresh_pause_status: UNPAUSED, and development
+# mode pauses it anyway, so build targets never refresh on their own.
+variables:
+  refresh_cron:
+    description: Quartz cron of the pipeline refresh (promote.<target>.refresh.cron)
+    default: "0 0 6 * * ?"
+  refresh_timezone:
+    description: IANA time zone of refresh_cron (promote.<target>.refresh.timezone)
+    default: UTC
+  refresh_pause_status:
+    description: PAUSED (default, no promote refresh block) or UNPAUSED
+    default: PAUSED
+  refresh_notifications:
+    description: Email addresses told when a refresh fails (promote.<target>.refresh.on_failure)
+    type: complex
+    default: []
+  pipeline_permissions:
+    description: Permissions on the pipeline and the refresh job, a list of {level, one typed principal key}; default none (promote sets CAN_MANAGE for pipeline_manage_group)
+    type: complex
+    default: []
+
+resources:
+  jobs:
+    pipeline_refresh:
+      permissions: ${var.pipeline_permissions}
+      name: "loss_ratio_marine_cargo_pipeline_refresh"
+      description: "Refresh the loss_ratio_marine_cargo pipeline on a schedule (promote.<target>.refresh)"
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: ${var.refresh_cron}
+        timezone_id: ${var.refresh_timezone}
+        pause_status: ${var.refresh_pause_status}
+      email_notifications:
+        on_failure: ${var.refresh_notifications}
+      tasks:
+        - task_key: refresh
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.de_pipeline.id}
+            full_refresh: false

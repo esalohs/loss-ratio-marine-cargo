@@ -31,7 +31,7 @@ project:
     data: [ethan.lee@databricks.com]            # answers the Gate 1 and Gate 2 data questions
 
 toolkit:
-  sdk_version: 0.1.16                      # the installed wtw-agentic-de
+  sdk_version: 0.1.19                      # the installed wtw-agentic-de
   genie_build_waves_version: v0.2.2   # the build runner this SDK ships
 
 sources:
@@ -149,3 +149,10 @@ promote:
       schema: wtw_agentic_de
     pages_domain: CRB Marine/Cargo
     genie_parent_path: /Workspace/Shared/wtw_agentic_de_genie_agents/marine_cargo_loss_ratio
+    pipeline_manage_group: marine-cargo-test-group
+    genie_agent_manage_group: marine-cargo-test-group
+    refresh:
+      cron: '0 0 6 * * ?'
+      timezone: Europe/London
+      on_failure:
+        - ethan.lee@databricks.com
